@@ -1,0 +1,38 @@
+{
+  "source": "SUN-03",
+  "published": "2026-12-17",
+  "notes": "Catálogos 05 y 07 extraídos de AjustesValidacionesCPEv20261217.xlsx. No incluye tasa IGV: el parámetro 012 la obtiene por fecha.",
+  "catalog05": {
+    "1000": {"description": "IGV Impuesto General a las Ventas", "name": "IGV", "international": "VAT"},
+    "1016": {"description": "Impuesto a la Venta Arroz Pilado", "name": "IVAP", "international": "VAT"},
+    "2000": {"description": "ISC Impuesto Selectivo al Consumo", "name": "ISC", "international": "EXC"},
+    "3000": {"description": "Impuesto a la Renta", "name": "IR", "international": "TOX"},
+    "7152": {"description": "Impuesto a la bolsa plastica", "name": "ICBPER", "international": "OTH"},
+    "9995": {"description": "Exportación", "name": "EXP", "international": "FRE"},
+    "9996": {"description": "Gratuito", "name": "GRA", "international": "FRE"},
+    "9997": {"description": "Exonerado", "name": "EXO", "international": "VAT"},
+    "9998": {"description": "Inafecto", "name": "INA", "international": "FRE"},
+    "9999": {"description": "Otros tributos", "name": "OTROS", "international": "OTH"}
+  },
+  "catalog07": {
+    "10": {"description": "Gravado - Operación Onerosa", "tax": "1000"},
+    "11": {"description": "Gravado - Retiro por premio", "tax": "9996"},
+    "12": {"description": "Gravado - Retiro por donación", "tax": "9996"},
+    "13": {"description": "Gravado - Retiro", "tax": "9996"},
+    "14": {"description": "Gravado - Retiro por publicidad", "tax": "9996"},
+    "15": {"description": "Gravado - Bonificaciones", "tax": "9996"},
+    "16": {"description": "Gravado - Retiro por entrega a trabajadores", "tax": "9996"},
+    "17": {"description": "Gravado - IVAP", "tax": "1016"},
+    "20": {"description": "Exonerado - Operación Onerosa", "tax": "9997"},
+    "21": {"description": "Exonerado - Transferencia gratuita", "tax": "9996"},
+    "30": {"description": "Inafecto - Operación Onerosa", "tax": "9998"},
+    "31": {"description": "Inafecto - Retiro por Bonificación", "tax": "9996"},
+    "32": {"description": "Inafecto - Retiro", "tax": "9996"},
+    "33": {"description": "Inafecto - Retiro por Muestras Médicas", "tax": "9996"},
+    "34": {"description": "Inafecto - Retiro por Convenio Colectivo", "tax": "9996"},
+    "35": {"description": "Inafecto - Retiro por premio", "tax": "9996"},
+    "36": {"description": "Inafecto - Retiro por publicidad", "tax": "9996"},
+    "37": {"description": "Inafecto - Transferencia gratuita", "tax": "9996"},
+    "40": {"description": "Exportación de Bienes o Servicios", "tax": "9995"}
+  }
+}

@@ -1,0 +1,3191 @@
+{
+  "source": "SUN-10",
+  "published": "2026-11-06",
+  "document": "gre31",
+  "fields": [
+    {
+      "n": 1,
+      "dato": "Version del UBL",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..3",
+      "formato": "2.1",
+      "xpath": "/DespatchAdvice/cbc:UBLVersionID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cbc:UBLVersionID",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2111",
+          "mensaje": "El XML no contiene el tag o no existe informacion de UBLVersionID",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:UBLVersionID",
+          "condicion": "El valor del Tag UBL es diferente a \"2.1\"",
+          "retorno": "ERROR",
+          "codigo": "2110",
+          "mensaje": "UBLVersionID - La versión del UBL no es correcta",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "dato": "Version de la estructura del documento",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..3",
+      "formato": "2.0",
+      "xpath": "/DespatchAdvice/cbc:CustomizationID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cbc:CustomizationID",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2113",
+          "mensaje": "El XML no contiene el tag o no existe informacion de CustomizationID",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:CustomizationID",
+          "condicion": "El valor del Tag UBL es diferente a \"2.0\"",
+          "retorno": "ERROR",
+          "codigo": "2112",
+          "mensaje": "CustomizationID - La version del documento no es correcta",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "dato": "Numeracion, conformada por serie y Número correlativo",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..13",
+      "formato": "V###-NNNNNNNN",
+      "xpath": "/DespatchAdvice/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cbc:ID",
+          "condicion": "El formato del Tag UBL es diferente a:\n [V][A-Z0-9]{3}-[0-9]{1,8}",
+          "retorno": "ERROR",
+          "codigo": "1001",
+          "mensaje": "ID - El dato SERIE-CORRELATIVO no cumple con el formato de acuerdo al tipo de comprobante",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:ID",
+          "condicion": "El número de serie del Tag UBL es diferente al número de serie del archivo",
+          "retorno": "ERROR",
+          "codigo": "1035",
+          "mensaje": "Numero de Serie del nombre del archivo no coincide con el consignado en el contenido del archivo XML",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:ID",
+          "condicion": "El número de documento del Tag UBL es diferente al número de documento del archivo",
+          "retorno": "ERROR",
+          "codigo": "1036",
+          "mensaje": "Número de documento en el nombre del archivo no coincide con el consignado en el contenido del XML",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:ID",
+          "condicion": "El valor del Tag UBL se encuentra en el listado con indicador de estado igual a '1'",
+          "retorno": "ERROR",
+          "codigo": "1033",
+          "mensaje": "El comprobante fue registrado previamente con otros datos",
+          "canal": "REST",
+          "listado": "Comprobantes de pagos electrónicos"
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:ID",
+          "condicion": "El valor del Tag UBL se encuentra en el listado con indicador de estado igual a '2'",
+          "retorno": "ERROR",
+          "codigo": "1032",
+          "mensaje": "El comprobante ya esta informado y se encuentra con estado anulado o rechazado",
+          "canal": "REST",
+          "listado": "Comprobantes de pagos electrónicos"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "dato": "Fecha de emisión",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an10",
+      "formato": "YYYY-MM-DD",
+      "xpath": "/DespatchAdvice/cbc:IssueDate",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cbc:IssueDate",
+          "condicion": "El valor del Tag UBL no cumple con el formato establecido",
+          "retorno": "ERROR",
+          "codigo": "3436",
+          "mensaje": "El campo de fecha de emision no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:IssueDate",
+          "condicion": "La diferencia entre la fecha de recepción del XML y el valor del Tag UBL es mayor al límite del listado (1 día)",
+          "retorno": "ERROR",
+          "codigo": "2108",
+          "mensaje": "Presentación fuera de fecha o con Fecha/hora mayor a la recepción en SUNAT",
+          "canal": "REST",
+          "listado": "Parámetros (004)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:IssueDate",
+          "condicion": "El valor del Tag UBL es mayor a la fecha de recepción (TODAY) o es 12/07/2022",
+          "retorno": "ERROR",
+          "codigo": "2329",
+          "mensaje": "La fecha de emision se encuentra fuera del limite permitido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "dato": "Hora de emisión",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an8",
+      "formato": "hh:mm:ss",
+      "xpath": "/DespatchAdvice/cbc:IssueTime",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cbc:IssueTime",
+          "condicion": "No existe el Tag UBL",
+          "retorno": "ERROR",
+          "codigo": "3437",
+          "mensaje": "No existe informacion en el campo de hora de emision",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:IssueTime",
+          "condicion": "El valor del Tag UBL no cumple con el formato establecido",
+          "retorno": "ERROR",
+          "codigo": "3438",
+          "mensaje": "El campo de hora de emision no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "dato": "Tipo de documento (Guia)",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..2",
+      "formato": "\"31\"",
+      "xpath": "/DespatchAdvice/cbc:DespatchAdviceTypeCode",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cbc:DespatchAdviceTypeCode",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "1050",
+          "mensaje": "El XML no contiene informacion en el tag DespatchAdviceTypeCode.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cbc:DespatchAdviceTypeCode",
+          "condicion": "El valor del Tag UBL es diferente a \"31\"",
+          "retorno": "ERROR",
+          "codigo": "1051",
+          "mensaje": "DespatchAdviceTypeCode - El valor del tipo de guía es inválido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@listAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4251",
+          "mensaje": "El dato ingresado como atributo @listAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@listName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Tipo de Documento'",
+          "retorno": "OBSERV",
+          "codigo": "4252",
+          "mensaje": "El dato ingresado como atributo @listName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@listURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo01'",
+          "retorno": "OBSERV",
+          "codigo": "4253",
+          "mensaje": "El dato ingresado como atributo @listURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "dato": "Observaciones (Texto)",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cbc:Note",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cbc:Note",
+          "condicion": "Si el Tag UBL existe, el formato del Tag UBL es diferente a alfanumérico de hasta  250 caracteres  o es vacío (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4186",
+          "mensaje": "cbc:Note - El campo observaciones supera la cantidad maxima especificada (250 carácteres).",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "dato": "Tipo y número de documento de identidad del transportista",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an1",
+      "formato": "\"6\"",
+      "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2678",
+          "mensaje": "El XML no contiene el atributo o no existe información del tipo de documento del emisor",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "El valor del Tag UBL es diferente a \"6\"",
+          "retorno": "ERROR",
+          "codigo": "2511",
+          "mensaje": "El tipo de documento no es aceptado.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Documento de Identidad'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06'",
+          "retorno": "OBSERV",
+          "codigo": "4257",
+          "mensaje": "El dato ingresado como atributo @schemeURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID",
+          "condicion": "El Tag UBL es diferente al RUC del nombre del XML",
+          "retorno": "ERROR",
+          "codigo": "1034",
+          "mensaje": "Número de RUC del nombre del archivo no coincide con el consignado en el contenido del archivo XML",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "El valor del Tag UBL tiene un ind_estado diferente \"00\" en el listado",
+          "retorno": "ERROR",
+          "codigo": "3349",
+          "mensaje": "El RUC del Transportista no esta activo",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "El valor del Tag UBL tiene un ind_condicion diferente a \"00\" en el listado",
+          "retorno": "ERROR",
+          "codigo": "3350",
+          "mensaje": "El RUC del Transportista no esta habido",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Se encuentra afecto exclusivamente solo a los tributos Renta de primera categoría, Renta de segunda categoría o Renta de cuarta categoría (no está afecto a ningún otro tributo distinto de los indicados)",
+          "retorno": "ERROR",
+          "codigo": "3439",
+          "mensaje": "El RUC no esta afecto a los tributos autorizados",
+          "canal": "REST",
+          "listado": "Afectacion"
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "dato": "Apellidos y Nombres o denominacion o razón social del transportista",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "1037",
+          "mensaje": "El XML no contiene el tag o no existe informacion de RegistrationName del emisor del documento",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchSupplierParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "El formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4338",
+          "mensaje": "RegistrationName - El nombre o razon social del emisor no cumple con el estandar",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "dato": "Número de Registro MTC",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..20",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:PartyLegalEntity/cbc:CompanyID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4391",
+          "mensaje": "El Numero de Registro MTC del transportista no existe o no contiene informacion",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 20 caracteres (solo se permite letras mayúsculas y números, no se permite ningún otro 'whitespace character': espacio, salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco o solamente ceros)",
+          "retorno": "OBSERV",
+          "codigo": "4392",
+          "mensaje": "El Numero de Registro MTC del transportista no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4393",
+          "mensaje": "El Numero de Registro MTC del transportista no se encuentra en las bases consultadas",
+          "canal": "REST",
+          "listado": "Información de Registro MTC"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, existe otro cac:PartyLegalEntity",
+          "retorno": "ERROR",
+          "codigo": "3353",
+          "mensaje": "Solo debe consignar un Numero de autorizacion",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "dato": "Entidad emisora de la autorización especial - Transportista\n\nNúmero de autorización especial  emitido por la entidad - Transportista",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..50",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:AgentParty/cac:PartyLegalEntity/cbc:CompanyID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:AgentParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 3 a 50 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4396",
+          "mensaje": "El Numero de autorizacion del transportista no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:AgentParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, existe otro cac:PartyLegalEntity",
+          "retorno": "ERROR",
+          "codigo": "3353",
+          "mensaje": "Solo debe consignar un Numero de autorizacion",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:AgentParty/cac:PartyLegalEntity/cbc:CompanyID@schemeID",
+          "condicion": "Si existe 'Número de autorización' con valor diferente de vacío, no existe el atributo o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4394",
+          "mensaje": "Debe indicar la entidad autorizadora de la autorizacion especial",
+          "canal": "XSL",
+          "listado": "Catálogo (D-37)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:AgentParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "Si existe el atributo, el valor ingresado no se encuentra en el listado y es diferente de vacío",
+          "retorno": "OBSERV",
+          "codigo": "4395",
+          "mensaje": "El Codigo de entidad autorizadora es invalido",
+          "canal": "XSL",
+          "listado": "Catálogo (D-37)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:CarrierParty/cac:AgentParty/cac:PartyLegalEntity/cbc:CompanyID",
+          "condicion": "Si existe el atributo y es diferente de vacío, el 'Número de autorización' es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4397",
+          "mensaje": "SI existe el Codigo de entidad autorizadora, debe consignar el Numero de autorizacion especial de la empresa",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Entidad Autorizadora'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "dato": "Tipo de documento (Descripción)",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..120",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentType",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentType",
+          "condicion": "Si existe 'Código del tipo de documento relacionado' y es diferente de vacío, y no existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4371",
+          "mensaje": "El XML no contiene el tag o no existe informacion de la descripcion del tipo de documento relacionado",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentType",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, no existe 'Código del tipo de documento relacionado' o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4410",
+          "mensaje": "Si existe descripcion del documento relacionado debe existir informacion del codigo y numero del documento relacionado",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentType",
+          "condicion": "El formato es diferente a alfanumérico de hasta 120 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4372",
+          "mensaje": "La descripcion del tipo de documento relacionado no cumple con el estandar",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 13,
+      "dato": "Código del tipo de documento relacionado",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an2",
+      "formato": "(Catálogo N° 61)",
+      "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentTypeCode",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentTypeCode",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no está en el listado de acuerdo al tipo de guía",
+          "retorno": "ERROR",
+          "codigo": "2692",
+          "mensaje": "El tipo de documento relacionado no es válido",
+          "canal": "XSL",
+          "listado": "Catálogo (061)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentTypeCode",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el 'Número de documento relacionado' es vacío",
+          "retorno": "ERROR",
+          "codigo": "3403",
+          "mensaje": "El XML no contiene el tag o no existe informacion del numero de documento relacionado",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentTypeCode",
+          "condicion": "Si existe un 'Documento relacionado' con 'Código del tipo de documento relacionado' igual a \"31\", \"65\", \"66\", \"67\", \"68\", \"69\", existe más de dos 'Documento relacionado' (cac:AdditionalDocumentReference con cbc:DocumentTypeCode diferente de vacío)",
+          "retorno": "ERROR",
+          "codigo": "3345",
+          "mensaje": "Solo corresponde ingresar hasta dos 2 documentos relacionados si uno de los tipos de documentos relacionados es \"31\", \"65\", \"66\", \"67\", \"68\" o \"69\"",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:DocumentTypeCode",
+          "condicion": "Si no existe un 'Documento relacionado' con 'Código del tipo de documento relacionado' igual a \"31\", \"65\", \"66\", \"67\", \"68\", \"69\", y no existe un 'Documento relacionado' con 'Código del tipo de documento relacionado' igual a \"09\" con número de serie que no empieza con número, existe más de un 'Documento relacionado' (cac:AdditionalDocumentReference con cbc:DocumentTypeCode diferente de vacío)",
+          "retorno": "ERROR",
+          "codigo": "3346",
+          "mensaje": "Solo corresponde ingresar mas de 1 documento relacionado si uno de los tipos de documentos relacionados es \"31\", \"65\", \"66\", \"67\", \"68\" o \"69\", o \"09\" (solo guia electronica)",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@listAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4251",
+          "mensaje": "El dato ingresado como atributo @listAgencyName es incorrecto.",
+          "canal": "",
+          "listado": ""
+        },
+        {
+          "xpath": "@listName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Documento relacionado al transporte'",
+          "retorno": "OBSERV",
+          "codigo": "4252",
+          "mensaje": "El dato ingresado como atributo @listName es incorrecto.",
+          "canal": "",
+          "listado": ""
+        },
+        {
+          "xpath": "@listURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo61'",
+          "retorno": "OBSERV",
+          "codigo": "4253",
+          "mensaje": "El dato ingresado como atributo @listURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 14,
+      "dato": "Número de documento relacionado",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..100",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el valor del Tag UBL es diferente de vacío, el 'Código del tipo de documento relacionado' concatenado con el valor del Tag UBL se repite en el /DespatchAdvice",
+          "retorno": "ERROR",
+          "codigo": "3340",
+          "mensaje": "El documento relacionado al traslado de mercancias se encuentra duplicado",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el valor del Tag UBL es diferente de vacío, el 'Código del tipo de documento relacionado' no existe o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3376",
+          "mensaje": "El XML no contiene el tag o no existe informacion del Codigo de tipo de documento relacionado",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '01', el formato del Tag UBL es diferente a <Serie>-<Numero> con la siguiente estructura:\n- [F][A-Z0-9]{3}-[0-9]{1,8}\n- (E001)-[0-9]{1,8}\n- [0-9]{1,4}-[0-9]{1,8}\nEl campo <Numero> debe ser mayor a cero",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '03', el formato del Tag UBL es diferente a <Serie>-<Numero> con la siguiente estructura:\n- [B][A-Z0-9]{3}-[0-9]{1,8}\n- (EB01)-[0-9]{1,8}\n- [0-9]{1,4}-[0-9]{1,8}\nEl campo <Numero> debe ser mayor a cero",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '04', el formato del Tag UBL es diferente a <Serie>-<Numero> con la siguiente estructura:\n- [L][A-Z0-9]{3}-[0-9]{1,8}\n- (E001)-[0-9]{1,8}\n- [0-9]{1,4}-[0-9]{1,8}\nEl campo <Numero> debe ser mayor a cero",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '50', el formato del Tag UBL es diferente de: [0-9]{3}-[0-9]{4}-(10|40)-[0-9]{1,6}\ndonde: [0-9]{3}: Código de la Aduana, [0-9]{4}: Año, (10|40): Régimen aduanero, [0-9]{1,6} Correlativo",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '80', el formato del Tag UBL es diferente a numérico hasta 15 dígitos (debe ser mayor a cero)",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '12', el formato del Tag UBL es diferente a <Serie>-<Numero> con la siguiente estructura:\n- [a-zA-Z0-9-]{1,20}-[a-zA-Z0-9-]{1,20}",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '48', el formato del Tag UBL es diferente a <Serie>-<Numero> con la siguiente estructura:\n- [0-9]{1,4}-[0-9]{1,7}\nEl campo <Numero> debe ser mayor a cero",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '09', el formato del Tag UBL es diferente a <Serie>-<Numero> con la siguiente estructura:\n- [T][A-Z0-9]{3}-[0-9]{1,8}\n- (EG07)-[0-9]{1,8}\n- (EG02)-[0-9]{1,8}\n- [0-9]{1,4}-[0-9]{1,8}\nEl campo <Numero> debe ser mayor a cero",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '31', el formato del Tag UBL es diferente a <Serie>-<Numero> con la siguiente estructura:\n- [V][A-Z0-9]{3}-[0-9]{1,8}\n- (EG03)-[0-9]{1,8}\n- (EG04)-[0-9]{1,8}\nEl campo <Numero> debe ser mayor a cero",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es  '82', '65', '66', '67', '68' o '69', el formato del Tag UBL es diferente a alfanumérico de hasta 100 caracteres (se considera cualquier carácter, no permite 'whitespace character': espacio, salto de línea, fin de línea, tab, etc.)",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código de tipo de documento' es '50', el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3341",
+          "mensaje": "No existe el numero de Declaracion Aduanera de Mercancias (DAM) o el Declaracion Simplificada (DS)",
+          "canal": "REST",
+          "listado": "Número de DAM y DS"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código de tipo de documento' es '50', el valor del Tag UBL se encuentra en el listado con estado 'Anulado' o 'Legajado'",
+          "retorno": "ERROR",
+          "codigo": "3465",
+          "mensaje": "La Declaracion Aduanera de Mercancias (DAM) o el Declaracion Simplificada (DS) encontrada se encuentra en estado 'Anulada' o 'Legajada'",
+          "canal": "REST",
+          "listado": "Número de DAM y DS"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código de tipo de documento' es '31', el valor del Tag UBL no se encuentra en el listado con estado de \"Baja - por cambio de destinatario\"",
+          "retorno": "ERROR",
+          "codigo": "2536",
+          "mensaje": "La serie y numero de la GRE consignada como documento relacionado no se encuentra registrado con baja por cambio de destinatario",
+          "canal": "REST",
+          "listado": "Detalle Guia Remisión Electrónica"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código de tipo de documento' es '80' y se encuentra referenciada en otras GRE - remitente o GRE - transportista según el listado en los últimos 15 días calendario contados a partir de la fecha de recepción de la GRE",
+          "retorno": "ERROR",
+          "codigo": "3342",
+          "mensaje": "La Constancia de Deposito ingresada ya ha sido referenciada en otra GRE emitida",
+          "canal": "REST",
+          "listado": "Constancias de depósito Detracciones / IVAP"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si existe el Tag UBL y el código de tipo de documento es '80', el valor del Tag UBL no se encuentra en el listado en los últimos 15 días calendario contados a partir de la fecha de recepción de la GRE",
+          "retorno": "OBSERV",
+          "codigo": "4404",
+          "mensaje": "La SUNAT no cuenta con la informacion en los ultimos 15 dias de la Constancia de Deposito en sus sistemas",
+          "canal": "REST",
+          "listado": "Constancias de depósito Detracciones / IVAP"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código de tipo de documento' es '09' y la serie no empieza con número, el valor del Tag UBL no se encuentra en el listado para el emisor de documento",
+          "retorno": "ERROR",
+          "codigo": "3433",
+          "mensaje": "La GRE remitente no existe",
+          "canal": "REST",
+          "listado": "Comprobantes de pagos electrónicos"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento' es '09' y la serie no empieza con número, el valor del Tag UBL es una GRE Única.",
+          "retorno": "ERROR",
+          "codigo": "3620",
+          "mensaje": "En la GRE-Remitente ya se ha consignado vehículos y conductores del transportista, no es necesario emitir una GRE-Transportista",
+          "canal": "REST",
+          "listado": "Detalle Guia Remisión Electrónica"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento' es '09' y la serie no empieza con número, el valor del Tag UBL se encuentra en el listado con estado de \"Baja\"",
+          "retorno": "ERROR",
+          "codigo": "3622",
+          "mensaje": "La serie y numero de la GRE consignada como documento relacionado se encuentra registrado con baja",
+          "canal": "REST",
+          "listado": "Detalle Guia Remisión Electrónica"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código de tipo de documento' es '01', '03' o '04' y la serie no empieza con número, el valor del Tag UBL no se encuentra en el listado para el emisor de documento",
+          "retorno": "OBSERV",
+          "codigo": "4382",
+          "mensaje": "El numero de comprobante consignado como documento relacionado no existe",
+          "canal": "REST",
+          "listado": "Comprobantes de pagos electrónicos"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código de tipo de documento' es '01', '03', '04', '09' o '48' y la serie empieza con número, el valor del Tag UBL no se encuentra en el listado para el emisor de documento",
+          "retorno": "ERROR",
+          "codigo": "3207",
+          "mensaje": "Comprobante físico no se encuentra autorizado",
+          "canal": "REST",
+          "listado": "Autorizaciones de comprobantes físicos"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '93' ó '94' ó '95' el formato del Tag UBL es diferente de alfanumérico de hasta 35 caracteres e incluye '-' y '/'",
+          "retorno": "ERROR",
+          "codigo": "3441",
+          "mensaje": "El numero de documento relacionado al traslado de mercancias no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 15,
+      "dato": "Número de RUC del emisor del documento relacionado",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an11",
+      "formato": "n11",
+      "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cac:IssuerParty/cac:PartyIdentification/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cac:IssuerParty/cac:PartyIdentification/cbc:ID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '01', '03', '04', '12', '48', '09', '31' no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3380",
+          "mensaje": "Debe consignar el RUC del emisor del documento relacionado",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cac:IssuerParty/cac:PartyIdentification/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío y el 'Código del tipo de documento relacionado' es '09', y la serie no empieza con número, el valor del Tag UBL es diferente al RUC del remitente",
+          "retorno": "ERROR",
+          "codigo": "3381",
+          "mensaje": "El RUC del emisor del documento relacionado no corresponde",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cac:IssuerParty/cac:PartyIdentification/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío y el 'Código del tipo de documento relacionado' es '31', y la serie no empieza con número, el valor del Tag UBL es diferente al RUC del transportista",
+          "retorno": "ERROR",
+          "codigo": "3381",
+          "mensaje": "El RUC del emisor del documento relacionado no corresponde",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cac:IssuerParty/cac:PartyIdentification/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no existe en el listado",
+          "retorno": "ERROR",
+          "codigo": "3408",
+          "mensaje": "El Numero de RUC del emisor del documento relacionado no existe",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:AdditionalDocumentReference/cac:IssuerParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si el 'Código del tipo de documento relacionado' es '01', '03', '04', '12', '48', '09', '31', el atributo del atributo no existe o es diferente a 6 (RUC)",
+          "retorno": "ERROR",
+          "codigo": "3382",
+          "mensaje": "El Tipo de documento del emisor del documento relacionado debe ser Numero de RUC",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Documento de Identidad'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06'",
+          "retorno": "OBSERV",
+          "codigo": "4257",
+          "mensaje": "El dato ingresado como atributo @schemeURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 16,
+      "dato": "Tipo y número de documento de identidad del remitente",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an1",
+      "formato": "(Catálogo N° 06)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "No existe el atributo o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2541",
+          "mensaje": "El XML no contiene el tag o no existe informacion del tipo de documento identidad del remitente.",
+          "canal": "XSL",
+          "listado": "-"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "El valor del atributo no está en el listado",
+          "retorno": "ERROR",
+          "codigo": "2542",
+          "mensaje": "cac:DespatchSupplierParty/cbc:CustomerAssignedAccountID@schemeID - El valor ingresado como tipo de documento identidad del remitente es incorrecta.",
+          "canal": "XSL",
+          "listado": "Catálogo (006)"
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Documento de Identidad'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06'",
+          "retorno": "OBSERV",
+          "codigo": "4257",
+          "mensaje": "El dato ingresado como atributo @schemeURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3383",
+          "mensaje": "Debe consignar el Numero de documento de identidad del Remitente",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si el tipo y número de documento de identidad del tranportista es el mismo que el remitente",
+          "retorno": "ERROR",
+          "codigo": "2560",
+          "mensaje": "Transportista no debe ser igual al remitente",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si \"Tipo de documento de identidad del remitente\" es \"6\" y el formato del Tag UBL es diferente a numérico de 11 dígitos",
+          "retorno": "ERROR",
+          "codigo": "3384",
+          "mensaje": "El Numero de documento de identidad del Remitente no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si \"Tipo de documento de identidad del remitente\" es \"6\", el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3385",
+          "mensaje": "El Numero de RUC del Remitente no existe",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del remitente' es \"6\" (RUC), el valor del Tag UBL tiene un ind_estado diferente \"00\" en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4420",
+          "mensaje": "El Numero de RUC del Remitente no esta activo",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del remitente' es \"6\" (RUC), el valor del Tag UBL tiene un ind_condicion diferente a \"00\" en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4421",
+          "mensaje": "El Numero de RUC del Remitente no esta habido",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del destinatario' es '1' y el fomato del Tag UBL es diferente a numérico de 8 dígitos",
+          "retorno": "ERROR",
+          "codigo": "3384",
+          "mensaje": "El Numero de documento de identidad del Remitente no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del remitente' es '1', el valor del Tag UBL no se encuentra en base RENIEC",
+          "retorno": "ERROR",
+          "codigo": "3386",
+          "mensaje": "El Numero de DNI del Remitente no existe",
+          "canal": "REST",
+          "listado": "Padrón RENIEC"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del remitente' es diferente a '1' y diferente de '6', el formato del Tag UBL es diferente a alfanumérico de hasta 15 caracteres (se considera cualquier carácter, no permite 'whitespace character': espacio, salto de línea, fin de línea, tab, etc.)",
+          "retorno": "ERROR",
+          "codigo": "3384",
+          "mensaje": "El Numero de documento de identidad del Remitente no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 17,
+      "dato": "Apellidos y nombres, denominacion o razón social del remitente",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyLegalEntity/cbc:RegistrationName",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3387",
+          "mensaje": "Debe consignar el Nombre o razon social del Remitente",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchParty/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "El formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4422",
+          "mensaje": "El nombre o razon social del Remitente no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 18,
+      "dato": "Tipo y número de documento de identidad del destinatario",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an1",
+      "formato": "(Catálogo N° 06)",
+      "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si el 'Número de documento del destinatario' es diferente de vacío, no existe el atributo o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2759",
+          "mensaje": "El XML no contiene el atributo o no existe información del tipo de documento del destinatario.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si el atributo existe y es diferente de vacío, el valor del atributo no está en el listado",
+          "retorno": "ERROR",
+          "codigo": "2760",
+          "mensaje": "El valor ingresado como tipo de documento del destinatario es incorrecto.",
+          "canal": "XSL",
+          "listado": "Catálogo (006)"
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Documento de Identidad'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06'",
+          "retorno": "OBSERV",
+          "codigo": "4257",
+          "mensaje": "El dato ingresado como atributo @schemeURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID",
+          "condicion": "Si no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2757",
+          "mensaje": "El XML no contiene el tag o no existe información del número de documento de identidad del destinatario.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del destinatario' es \"6\", el formato del Tag UBL es diferente a numérico de 11 dígitos",
+          "retorno": "ERROR",
+          "codigo": "2758",
+          "mensaje": "El valor ingresado como numero de documento de identidad del destinatario no cumple con el estandar.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del destinatario' es \"6\", el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3443",
+          "mensaje": "El Numero de RUC del Destinatario no existe",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del destinatario' es \"6\" (RUC), el valor del Tag UBL tiene un ind_estado diferente \"00\" en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4373",
+          "mensaje": "El RUC del Destinatario no esta activo",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del destinatario' es \"6\" (RUC), el valor del Tag UBL tiene un ind_condicion diferente a \"00\" en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4374",
+          "mensaje": "El RUC del destinatario no esta habido",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si \"Tipo de documento de identidad del destinatario\" es \"1\" y el formato del Tag UBL es diferente a numérico de 8 dígitos",
+          "retorno": "ERROR",
+          "codigo": "2758",
+          "mensaje": "El valor ingresado como numero de documento de identidad del destinatario no cumple con el estandar.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del destinatario' es \"1\", el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3444",
+          "mensaje": "El Numero de DNI del Destinatario no existe",
+          "canal": "REST",
+          "listado": "Padrón RENIEC"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad del destinatario' es diferente a '1' y diferente de '6', el formato del Tag UBL es diferente a alfanumérico de hasta 15 caracteres (se considera cualquier carácter, no permite 'whitespace character': espacio, salto de línea, fin de línea, tab, etc.)",
+          "retorno": "ERROR",
+          "codigo": "2758",
+          "mensaje": "El valor ingresado como numero de documento de identidad del destinatario no cumple con el estandar.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '09' y la serie no empieza con número y consigna 'Motivo de traslado' diferente a '18', el valor del Tag UBL es diferente al 'tipo y número de documento de identidad del destinatario' en dicho documento",
+          "retorno": "ERROR",
+          "codigo": "3434",
+          "mensaje": "Si existe una GRE Remitente como documento relacionado, el tipo y numero de documento de identidad del Destinatario deben ser los mismos que del destinatario consignado en la GRE Remitente",
+          "canal": "REST",
+          "listado": "Detalle Guia Remisión Electrónica"
+        }
+      ]
+    },
+    {
+      "n": 19,
+      "dato": "Apellidos y nombres, denominacion o razón social del destinatario",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "Si no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2761",
+          "mensaje": "El XML no contiene el atributo o no existe información del nombre o razon social del destinatario.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DeliveryCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4152",
+          "mensaje": "Nombre o razon social del destinatario no cumple con un formato válido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "dato": "Número de orden del item",
+      "nivel": "Ítem",
+      "condicion": "C",
+      "tipo": "n..4",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' y no existe el 'Indicador de traslado total de bienes')\no\n(no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' o '09' o '82'), no existe al menos un Bien a transportar con 'Cantidad' mayor a cero (cac:DespatchLine con cbc:DeliveredQuantity mayor a cero)",
+          "retorno": "ERROR",
+          "codigo": "3435",
+          "mensaje": "Debe consignar el detalle de los bienes a transportar",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '09', con serie que no empieza con número)\no\n(si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01'  o '04' con serie que no empieza con número y existe el  'Indicador de traslado total de bienes')\no\n(si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '50' o '52' y existe el  'Indicador de traslado total de bienes'), y existe algún Bien a transportar con 'Cantidad' mayor a cero (cac:DespatchLine con cbc:DeliveredQuantity mayor a cero)",
+          "retorno": "OBSERV",
+          "codigo": "4434",
+          "mensaje": "No corresponde consignar el detalle de los bienes a transportar",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "El formato del Tag UBL es diferente de numérico de hasta 4 dígitos",
+          "retorno": "ERROR",
+          "codigo": "2023",
+          "mensaje": "El Numero de orden del item no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "(Si no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '09' con serie que empieza con número) \nY\n(Si no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '82') \nY\n(Si no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01' o '04' con serie que empieza con número o no existe 'Indicador de traslado total de bienes') \nY\n(Si no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '03', '12' o '48' o no existe 'Indicador de traslado total de bienes'),\nel Tag UBL existe con valor \"0\"",
+          "retorno": "ERROR",
+          "codigo": "3458",
+          "mensaje": "El numero de item debe ser mayor a cero. Solo se permite colocar cero para consignar una anotacion opcional sobre los bienes a transportar.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "El valor del Tag UBL se repite en el /DespatchAdvice",
+          "retorno": "ERROR",
+          "codigo": "2752",
+          "mensaje": "El número de ítem no puede estar duplicado.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:OrderLineReference/cbc:LineID",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 21,
+      "dato": "Cantidad",
+      "nivel": "Ítem",
+      "condicion": "C",
+      "tipo": "an..23",
+      "formato": "n(12,10)",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:DeliveredQuantity",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:DeliveredQuantity",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' y no existe el 'Indicador de traslado total de bienes')\no\n(no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' o '09' o '82'), el Tag UBL no existe",
+          "retorno": "ERROR",
+          "codigo": "2580",
+          "mensaje": "El XML No contiene el tag.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:DeliveredQuantity",
+          "condicion": "Si el Tag UBL existe, el formato del Tag UBL es diferente de decimal positivo de 12 enteros y hasta 10 decimales",
+          "retorno": "ERROR",
+          "codigo": "2780",
+          "mensaje": "El valor ingresado en cantidad de items no cumple con el estandar",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 22,
+      "dato": "Unidad de medida",
+      "nivel": "Ítem",
+      "condicion": "C",
+      "tipo": "an..3",
+      "formato": "(Catálogo N.° 03)\n(Catálogo N.° 65)",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:DeliveredQuantity@unitCode",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:DeliveredQuantity@unitCode",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' y no existe el 'Indicador de traslado total de bienes')\no\n(no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' o '09' o '82'), el atributo no existe o está vacío",
+          "retorno": "ERROR",
+          "codigo": "2883",
+          "mensaje": "Es obligatorio indicar la unidad de medida del item",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:DeliveredQuantity@unitCode",
+          "condicion": "Si existe el atributo, el 'Código del tipo de documento relacionado' es diferente a '50' y '52', el valor del atributo no se encuentra en el listado Catálogo 03",
+          "retorno": "OBSERV",
+          "codigo": "4320",
+          "mensaje": "El dato ingresado como unidad de medida no corresponde al valor esperado",
+          "canal": "XSL",
+          "listado": "Catálogo (003)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:DeliveredQuantity@unitCode",
+          "condicion": "Si existe el atributo, el 'Código del tipo de documento relacionado' es igual a '50' o '52', el valor del atributo no se encuentra en el listado Catálogo 65",
+          "retorno": "OBSERV",
+          "codigo": "4320",
+          "mensaje": "El dato ingresado como unidad de medida no corresponde al valor esperado",
+          "canal": "XSL",
+          "listado": "Catálogo (065)"
+        },
+        {
+          "xpath": "@unitCodeListID",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'UN/ECE rec 20'",
+          "retorno": "OBSERV",
+          "codigo": "4258",
+          "mensaje": "El dato ingresado como atributo @unitCodeListID es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@unitCodeListAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'United Nations Economic Commission for Europe'",
+          "retorno": "OBSERV",
+          "codigo": "4259",
+          "mensaje": "El dato ingresado como atributo @unitCodeListAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 23,
+      "dato": "Descripción detallada",
+      "nivel": "Item",
+      "condicion": "C",
+      "tipo": "an..500",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cbc:Description",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cbc:Description",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' y no existe el 'Indicador de traslado total de bienes')\no\n(no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' o '09' o '82'), el Tag UBL no existe o está vacío",
+          "retorno": "ERROR",
+          "codigo": "2781",
+          "mensaje": "El XML no contiene el atributo o no existe informacion de descripcion del items",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cbc:Description",
+          "condicion": "Si existe el Tag UBL, el formato del Tag UBL es diferente a alfanumérico de 3 a 500 caracteres (se considera cualquier carácter, permite \"whitespace character\": espacio, salto de línea, fin de línea, tab, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4084",
+          "mensaje": "Descripción del Ítem - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "dato": "Código del bien",
+      "nivel": "Ítem",
+      "condicion": "C",
+      "tipo": "an..30",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:SellersItemIdentification/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:SellersItemIdentification/cbc:ID",
+          "condicion": "Si el Tag UBL existe, el formato del Tag UBL es diferente a alfanumérico de hasta 30 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc.)",
+          "retorno": "OBSERV",
+          "codigo": "4085",
+          "mensaje": "Código del Ítem - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 25,
+      "dato": "Código producto SUNAT",
+      "nivel": "Ítem",
+      "condicion": "C",
+      "tipo": "n..8",
+      "formato": "(Catálogo N.° 25)",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' y no existe el 'Indicador de traslado total de bienes' y existe el 'Indicador de bien normalizado' con valor '1')\no\n(no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' o '09' o '82' y existe el 'Indicador de bien normalizado' con valor '1'), no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3372",
+          "mensaje": "Si el bien es regulado por SUNAT (existe Indicador de bien normalizado), debe indicar el Codigo de producto SUNAT",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío, el valor del Tag UBL es diferente a numérico de hasta 8 caracteres (no acepta solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "3002",
+          "mensaje": "El Código producto de SUNAT  no es válido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío, el valor del Tag UBL no está en el listado",
+          "retorno": "ERROR",
+          "codigo": "3373",
+          "mensaje": "El Codigo de Producto SUNAT no se encuentra en el listado",
+          "canal": "XSL",
+          "listado": "Catálogo (025)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:CommodityClassification/cbc:ItemClassificationCode",
+          "condicion": "(Si existe el Tag UBL y es diferente de vacío, y existe el 'Indicador de bien normalizado' con valor '1'), el valor del Tag UBL no está en el listado de bienes normalizados",
+          "retorno": "ERROR",
+          "codigo": "3425",
+          "mensaje": "El Codigo de producto SUNAT no esta en el listado de bienes normalizados",
+          "canal": "XSL",
+          "listado": "Catálogo (062)"
+        }
+      ]
+    },
+    {
+      "n": 26,
+      "dato": "Código GTIN",
+      "nivel": "Ítem",
+      "condicion": "C",
+      "tipo": "an..14",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:StandardItemIdentification/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:StandardItemIdentification/cbc:ID",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío, el valor del Tag UBL es diferente a alfanumérico de hasta 14 caracteres",
+          "retorno": "ERROR",
+          "codigo": "3375",
+          "mensaje": "El Codigo de Producto GTIN no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeID",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'GTIN-8', 'GTIN-12', 'GTIN-13' y 'GTIN-14'",
+          "retorno": "OBSERV",
+          "codigo": "4335",
+          "mensaje": "El tipo de estructura GS1 no tiene un valor permitido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:AdditionalItemProperty/cbc:Name",
+          "condicion": "Si existe el Tag UBL y es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4235",
+          "mensaje": "No existe información en el nombre del concepto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:AdditionalItemProperty/cbc:NameCode",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' y no existe el 'Indicador de traslado total de bienes' y existe el 'Indicador de bien normalizado' con valor '1')\no\n(no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' o '09' o '82' y existe el 'Indicador de bien normalizado' con valor '1'), no existe el Tag con código '7020' (Partida arancelaria)",
+          "retorno": "ERROR",
+          "codigo": "3426",
+          "mensaje": "Si se trata de un bien normalizado por SUNAT, debe indicarse la Partida arancelaria",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:StandardItemIdentification/cbc:ID",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' y no existe el 'Indicador de traslado total de bienes')\no\n(no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50' o '52' o '09' o '82'), y existe 'Documento relacionado' con 'Código de tipo de documento' igual a '80', no existe al menos un bien (cac:DespatchAdviceLine) que contenga el código '7020' (Partida arancelaria)",
+          "retorno": "ERROR",
+          "codigo": "3352",
+          "mensaje": "Si ingreso un documento relacionado tipo \"49\" (solo en caso de GRE-Remitente) u \"80\", debe existir al menos un item con Partida arancelaria",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@listName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Propiedad del item'",
+          "retorno": "OBSERV",
+          "codigo": "4252",
+          "mensaje": "El dato ingresado como atributo @listName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@listAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4251",
+          "mensaje": "El dato ingresado como atributo @listAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@listURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo55'",
+          "retorno": "OBSERV",
+          "codigo": "4253",
+          "mensaje": "El dato ingresado como atributo @listURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:AdditionalItemProperty/cbc:Value",
+          "condicion": "De existir 'Código del concepto' igual a '7020' o '7022', no existe el tag o es vacío.",
+          "retorno": "ERROR",
+          "codigo": "3064",
+          "mensaje": "El XML no contiene tag o no existe informacion del valor del concepto por linea.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:StandardItemIdentification/cbc:ID",
+          "condicion": "Si el 'Código del concepto' es '7020', el valor del Tag UBL es diferente a numérico de hasta 10 caracteres (no acepta solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "3377",
+          "mensaje": "La Partida arancelaria no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:StandardItemIdentification/cbc:ID",
+          "condicion": "Si el 'Código de concepto' es '7020', el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3378",
+          "mensaje": "La Partida arancelaria no se encuentra en el listado",
+          "canal": "REST",
+          "listado": "Partida arancelaria"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:StandardItemIdentification/cbc:ID",
+          "condicion": "Si el 'Código del concepto' es '7020', y el 'Indicador de bien normalizado' es '1', el valor del Tag UBL no está en el listado de bienes normalizados",
+          "retorno": "ERROR",
+          "codigo": "3429",
+          "mensaje": "La Partida arancelaria no esta en el listado de bienes normalizados",
+          "canal": "XSL",
+          "listado": "Catálogo (062)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:AdditionalItemProperty/cbc:Value",
+          "condicion": "Si el 'Código de concepto' es '7022', el valor del Tag UBL es diferente de '0' y diferente de '1'",
+          "retorno": "ERROR",
+          "codigo": "3396",
+          "mensaje": "El Indicador de bien normalizado es invalido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cac:StandardItemIdentification/cbc:ID",
+          "condicion": "Si el 'Código de concepto' es '7022' y el valor del Tag UBL es '1', y no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01', '03', '04', '12', '48', '50', '52', '09' u '82', no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '80'",
+          "retorno": "ERROR",
+          "codigo": "3379",
+          "mensaje": "Debe consignar un documento relacionado igual a '49' (solo en caso de GRE-Remitente) u '80' para un traslado que comprende un bien normalizado",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 29,
+      "dato": "Ubigeo del punto de partida",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "n6",
+      "formato": "(Catálogo N° 13)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cbc:ID",
+          "condicion": "No existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2775",
+          "mensaje": "El XML no contiene el atributo o no existe informacion del codigo de ubigeo.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cbc:ID",
+          "condicion": "El formato del Tag UBL es diferente a numérico de 6 dígitos",
+          "retorno": "ERROR",
+          "codigo": "2776",
+          "mensaje": "El valor ingresado como codigo de ubigeo no cumple con el estandar.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cbc:ID",
+          "condicion": "El valor del Tag UBL no está en el listado",
+          "retorno": "ERROR",
+          "codigo": "3363",
+          "mensaje": "El codigo de ubigeo del punto de partida no existe",
+          "canal": "XSL",
+          "listado": "Catálogo (013)"
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:INEI'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Ubigeos'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 30,
+      "dato": "Dirección del punto de partida",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..500",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cac:AddressLine/cbc:Line",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cac:AddressLine/cbc:Line",
+          "condicion": "Si no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '09' con serie que no empieza con número, y no existe 'Indicador de transbordo programado', no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2577",
+          "mensaje": "El XML no contiene el tag o no existe informacion de direccion detallada de punto de partida.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cac:AddressLine/cbc:Line",
+          "condicion": "Si el Tag UBL existe, el formato del Tag UBL es diferente a alfanumérico de 3 a 500 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4076",
+          "mensaje": "Direccion de punto de partida - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 31,
+      "dato": "Punto de georreferencia del punto de partida",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..13",
+      "formato": "n(3,8)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cac:LocationCoordinate/cbc:LatitudeDegreesMeasure",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cac:LocationCoordinate/cbc:LatitudeDegreesMeasure",
+          "condicion": "El formato del Tag UBL es diferente de númerico de hasta 3 enteros y hasta 8 decimales (acepta valores positivos o negativos)",
+          "retorno": "ERROR",
+          "codigo": "3413",
+          "mensaje": "El valor ingresado como Punto de georreferencia no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@unitCode",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:Despatch/cac:DespatchAddress/cac:LocationCoordinate/cbc:LongitudeDegreesMeasure",
+          "condicion": "El formato del Tag UBL es diferente de númerico de hasta 3 enteros y hasta 8 decimales (acepta valores positivos o negativos)",
+          "retorno": "ERROR",
+          "codigo": "3413",
+          "mensaje": "El valor ingresado como Punto de georreferencia no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@unitCode",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 32,
+      "dato": "Ubigeo del punto de llegada",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "n6",
+      "formato": "(Catálogo N° 13)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cbc:ID",
+          "condicion": "Si no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '09' con serie que no empieza con número y con 'Motivo de traslado' igual a '18' , y no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '09' con serie que empieza con número, no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2775",
+          "mensaje": "El XML no contiene el atributo o no existe informacion del codigo de ubigeo.",
+          "canal": "REST",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cbc:ID",
+          "condicion": "Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '09' con serie que empieza con número, no existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4431",
+          "mensaje": "Si en caso el motivo de traslado de la guia remision remitente es Traslado emisor itinerante CP no corresponde informar codigo de ubigeo del punto de llegada",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a numérico de 6 dígitos",
+          "retorno": "ERROR",
+          "codigo": "2776",
+          "mensaje": "El valor ingresado como codigo de ubigeo no cumple con el estandar.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no está en el listado",
+          "retorno": "ERROR",
+          "codigo": "3368",
+          "mensaje": "El codigo de ubigeo del punto de llegada no existe",
+          "canal": "XSL",
+          "listado": "Catálogo (013)"
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:INEI'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Ubigeos'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 33,
+      "dato": "Dirección del punto de llegada",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..500",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cac:AddressLine/cbc:Line",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cac:AddressLine/cbc:Line",
+          "condicion": "Si no existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '09', y no existe el 'Indicador de transbordo programado', no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2574",
+          "mensaje": "El XML no contiene el tag o no existe informacion de direccion detallada de punto de llegada.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cac:AddressLine/cbc:Line",
+          "condicion": "Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '09' con serie que empieza con número, y no existe el 'Indicador de transbordo programado', no existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4178",
+          "mensaje": "cac:DeliveryAddress: Debe consignar Dirección del punto de llegada (cbc:StreetName).",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cac:AddressLine/cbc:Line",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 3 a 500 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4068",
+          "mensaje": "Direccion de punto de llegada - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 34,
+      "dato": "Punto de georreferencia del punto de llegada",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..13",
+      "formato": "n(3,8)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cac:LocationCoordinate/cbc:LatitudeDegreesMeasure",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cac:LocationCoordinate/cbc:LatitudeDegreesMeasure",
+          "condicion": "El formato del Tag UBL es diferente de númerico de hasta 3 enteros y hasta 8 decimales (acepta valores positivos o negativos)",
+          "retorno": "ERROR",
+          "codigo": "3413",
+          "mensaje": "El valor ingresado como Punto de georreferencia no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@unitCode",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Delivery/cac:DeliveryAddress/cac:LocationCoordinate/cbc:LongitudeDegreesMeasure",
+          "condicion": "El formato del Tag UBL es diferente de númerico de hasta 3 enteros y hasta 8 decimales (acepta valores positivos o negativos)",
+          "retorno": "ERROR",
+          "codigo": "3413",
+          "mensaje": "El valor ingresado como Punto de georreferencia no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@unitCode",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 35,
+      "dato": "Número de placa del vehiculo",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..8",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cbc:ID",
+          "condicion": "El Tag UBL no existe o está vacío",
+          "retorno": "ERROR",
+          "codigo": "2566",
+          "mensaje": "El XML no contiene el tag o no existe informacion del Numero de placa del vehículo.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 6 a 8 caracteres (solo se permiten letras mayúsculas y números, no espacios en blanco ni guion, tampoco se permite solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "2567",
+          "mensaje": "Numero de placa del vehículo - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4398",
+          "mensaje": "El Numero de placa no se encuentra en las bases consultadas",
+          "canal": "REST",
+          "listado": "Placas del MTC"
+        }
+      ]
+    },
+    {
+      "n": 36,
+      "dato": "Número de la Tarjeta Única de Circulación Electrónica o Certificado de Habilitación vehicular",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..15",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+          "condicion": "El Tag UBL no existe o está vacío",
+          "retorno": "OBSERV",
+          "codigo": "4399",
+          "mensaje": "No ha consignado el Numero de Constancia de Inscripcion Vehicular o Certificado de Habilitacion Vehicular o la TUC (fisica o electronica)",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 10 a 15  caracteres (solo se permite letras mayúsculas y números,  no se permite ningún otro \"whitespace character\": espacio, salto de línea, tab, fin de línea, etc., tampoco se permite solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "3355",
+          "mensaje": "El Numero de Constancia de Inscripcion Vehicular o Certificado de Habilitacion Vehicular o la TUC (fisica o electronica) no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4400",
+          "mensaje": "El Numero de Constancia de Inscripcion Vehicular o Certificado de Habilitacion Vehicular o la TUC (fisica o electronica) no se encuentra en las bases consultadas",
+          "canal": "REST",
+          "listado": "Información de Registro MTC"
+        }
+      ]
+    },
+    {
+      "n": 37,
+      "dato": "Entidad emisora de la autorización - vehículo principal\n\nNúmero de autorización del vehículo emitido por la entidad - vehículo principal",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..50",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 3 a 50 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4406",
+          "mensaje": "El Numero de autorizacion del vehiculo no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, existe otro cac:ShipmentDocumentReference",
+          "retorno": "ERROR",
+          "codigo": "3356",
+          "mensaje": "Solo debe consignar un Numero de autorizacion del vehiculo",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ShipmentDocumentReference/cbc:ID@schemeID",
+          "condicion": "Si existe 'Número de autorización' con valor diferente de vacío, no existe el atributo o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4403",
+          "mensaje": "Debe indicar la entidad autorizadora del vehiculo",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si existe el atributo y es diferente de vacío, el valor ingresado no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4407",
+          "mensaje": "El Codigo de entidad autorizadora del vehiculo no corresponde a un valor esperado",
+          "canal": "XSL",
+          "listado": "Catálogo (D-37)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si existe el atributo y es diferente de vacío, el 'Número de autorización' es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4405",
+          "mensaje": "Si existe el Codigo de entidad autorizadora, debe consignar el Numero de autorizacion especial del vehiculo",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Entidad Autorizadora'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 38,
+      "dato": "Número de placa del vehículo",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..8",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cbc:ID",
+          "condicion": "Existe más de dos vehículos secundarios (cac:AttachedTransportEquipment)",
+          "retorno": "OBSERV",
+          "codigo": "4389",
+          "mensaje": "Solo corresponde consignar hasta dos vehiculos secundarios",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 6 a 8 caracteres (solo se permiten letras mayúsculas y números, no espacios en blanco ni guion, tampoco se permite solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "2567",
+          "mensaje": "Numero de placa del vehículo - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4398",
+          "mensaje": "El Numero de placa no se encuentra en las bases consultadas",
+          "canal": "REST",
+          "listado": "Placas del MTC"
+        }
+      ]
+    },
+    {
+      "n": 39,
+      "dato": "Número de la Tarjeta Única de Circulación Electrónica o Certificado de Habilitación vehicular",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..15",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+          "condicion": "Si existe 'Número de placa del vehículo secundario' diferente de vacío, el Tag UBL no existe o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4399",
+          "mensaje": "No ha consignado el Numero de Constancia de Inscripcion Vehicular o Certificado de Habilitacion Vehicular o la TUC (fisica o electronica)",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 10 a 15  caracteres (solo se permite letras mayúsculas y números, no se permite ningún otro \"whitespace character\": espacio, salto de línea, tab, fin de línea, etc., tampoco se permite solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "3355",
+          "mensaje": "El Numero de Constancia de Inscripcion Vehicular o Certificado de Habilitacion Vehicular o la TUC (fisica o electronica) no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ApplicableTransportMeans/cbc:RegistrationNationalityID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4400",
+          "mensaje": "El Numero de Constancia de Inscripcion Vehicular o Certificado de Habilitacion Vehicular o la TUC (fisica o electronica) no se encuentra en las bases consultadas",
+          "canal": "REST",
+          "listado": "Información de Registro MTC"
+        }
+      ]
+    },
+    {
+      "n": 40,
+      "dato": "Entidad emisora de la autorización - vehículo secundario\n\nNúmero de autorización del vehículo emitido por la entidad - vehículo secundario",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..50",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 3 hasta 50 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4406",
+          "mensaje": "El Numero de autorizacion del vehiculo no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, existe otro cac:ShipmentDocumentReference",
+          "retorno": "ERROR",
+          "codigo": "3356",
+          "mensaje": "Solo debe consignar un Numero de autorizacion del vehiculo",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ShipmentDocumentReference/cbc:ID@schemeID",
+          "condicion": "Si existe 'Número de autorización' con valor diferente de vacío, no existe el atributo o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4403",
+          "mensaje": "Debe indicar la entidad autorizadora del vehiculo",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si existe el atributo y es diferente de vacío, el valor ingresado no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4407",
+          "mensaje": "El Codigo de entidad autorizadora del vehiculo no corresponde a un valor esperado",
+          "canal": "XSL",
+          "listado": "Catálogo (D-37)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:TransportHandlingUnit/cac:TransportEquipment/cac:AttachedTransportEquipment/cac:ShipmentDocumentReference/cbc:ID",
+          "condicion": "Si existe el atributo y es diferente de vacío, el 'Número de autorización' es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4405",
+          "mensaje": "Si existe el Codigo de entidad autorizadora, debe consignar el Numero de autorizacion especial del vehiculo",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Entidad Autorizadora'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 41,
+      "dato": "Tipo de Conductor",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an9",
+      "formato": "'Principal'",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:JobTitle",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:JobTitle",
+          "condicion": "No existe un tag cac:DriverPerson con 'Tipo de Conductor' igual a 'Principal'",
+          "retorno": "ERROR",
+          "codigo": "3357",
+          "mensaje": "Debe consignar informacion del conductor principal",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:JobTitle",
+          "condicion": "Existe más de un tag cac:DriverPerson con 'Tipo de Conductor' igual a 'Principal'",
+          "retorno": "ERROR",
+          "codigo": "3358",
+          "mensaje": "Solo debe existir informacion de un conductor principal",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 42,
+      "dato": "Tipo y número de documento de identidad del conductor",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an1",
+      "formato": "(Catálogo N° 06)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Principal', el atributo no existe o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2570",
+          "mensaje": "El XML no contiene el tag o no existe informacion del tipo de documento identidad del conductor.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Principal', el valor del atributo es distinto al Catálogo N° 06 o es igual a '6'",
+          "retorno": "ERROR",
+          "codigo": "2571",
+          "mensaje": "cac:DriverPerson/ID@schemeID - El valor ingresado de tipo de documento identidad de conductor es incorrecto.",
+          "canal": "XSL",
+          "listado": "Catálogo (006)"
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Documento de Identidad'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06'",
+          "retorno": "OBSERV",
+          "codigo": "4257",
+          "mensaje": "El dato ingresado como atributo @schemeURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Principal', el Tag UBL no existe o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2568",
+          "mensaje": "El XML no contiene el tag o no existe informacion en el Numero de documento de identidad del conductor.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de documento de identidad del conductor' es \"1\", el fomato del Tag UBL es diferente a numérico de 8 dígitos",
+          "retorno": "ERROR",
+          "codigo": "2569",
+          "mensaje": "Documento identidad del conductor - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de documento de identidad del conductor' es \"1\", el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3359",
+          "mensaje": "El numero de DNI del conductor no existe",
+          "canal": "REST",
+          "listado": "Padrón RENIEC"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de documento de identidad del conductor' es diferente a '1', el formato del Tag UBL es diferente a alfanumérico de hasta 15 caracteres (se considera cualquier carácter, no se permite ningún otro 'whitespace character': espacio, salto de línea, tab, fin de línea, etc.)",
+          "retorno": "ERROR",
+          "codigo": "2569",
+          "mensaje": "Documento identidad del conductor - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 43,
+      "dato": "Apellidos y nombres del conductor",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Principal', el Tag UBL no existe o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3360",
+          "mensaje": "Debe consignar informacion de los nombres del conductor",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4409",
+          "mensaje": "Los nombres y/o apellidos del conductor no cumplen con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FamilyName",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Principal', el Tag UBL no existe o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3361",
+          "mensaje": "Debe consignar informacion de los apellidos del conductor",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4409",
+          "mensaje": "Los nombres y/o apellidos del conductor no cumplen con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 44,
+      "dato": "Número de licencia de conducir",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..10",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Principal', el Tag UBL no existe o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2572",
+          "mensaje": "El XML no contiene el tag o no existe informacion del Numero de licencia del conductor.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 9 a 10 caracteres (solo se permiten letras mayúsculas y números, no se permite solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "2573",
+          "mensaje": "Numero de licencia del conductor - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4412",
+          "mensaje": "El Numero de licencia de conducir no se encuentra en las bases consultadas",
+          "canal": "REST",
+          "listado": "Licencias MTC"
+        }
+      ]
+    },
+    {
+      "n": 45,
+      "dato": "Tipo de Conductor",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an10",
+      "formato": "'Secundario'",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:JobTitle",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:JobTitle",
+          "condicion": "Existe más de dos tag cac:DriverPerson con 'Tipo de Conductor' igual a 'Secundario'",
+          "retorno": "OBSERV",
+          "codigo": "4376",
+          "mensaje": "Solo debe consignar informacion de hasta dos conductores secundarios",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:JobTitle",
+          "condicion": "Existe más de un tag cac:DriverPerson con 'Tipo de Conductor' igual a 'Secundario' y 'Número de licencia de conducir' secundario iguales (no se considera los 'Números de licencia de conducir' con valor vacío)",
+          "retorno": "ERROR",
+          "codigo": "3362",
+          "mensaje": "No debe repetirse la informacion de conductores",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 46,
+      "dato": "Tipo y número de documento de identidad del conductor",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an1",
+      "formato": "(Catálogo N° 06)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Secundario' y existe 'Número de documento de identidad' de conductor secundario con valor diferente de vacío, no existe el atributo o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2570",
+          "mensaje": "El XML no contiene el tag o no existe informacion del tipo de documento identidad del conductor.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si existe el atributo y es diferente de vacío, y el 'Tipo de Conductor' es igual a 'Secundario', el valor del atributo es distinto al Catálogo N° 06 o es igual a '6'",
+          "retorno": "ERROR",
+          "codigo": "2571",
+          "mensaje": "cac:DriverPerson/ID@schemeID - El valor ingresado de tipo de documento identidad de conductor es incorrecto.",
+          "canal": "XSL",
+          "listado": "Catálogo (006)"
+        },
+        {
+          "xpath": "@schemeName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'Documento de Identidad'",
+          "retorno": "OBSERV",
+          "codigo": "4255",
+          "mensaje": "El dato ingresado como atributo @schemeName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeAgencyName",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'PE:SUNAT'",
+          "retorno": "OBSERV",
+          "codigo": "4256",
+          "mensaje": "El dato ingresado como atributo @schemeAgencyName es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "@schemeURI",
+          "condicion": "Si existe el atributo, el valor ingresado es diferente a 'urn:pe:gob:sunat:cpe:see:gem:catalogos:catalogo06'",
+          "retorno": "OBSERV",
+          "codigo": "4257",
+          "mensaje": "El dato ingresado como atributo @schemeURI es incorrecto.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Secundario' y existe 'Tipo de documento de identidad' de conductor secundario con valor diferente de vacío, el valor del Tag UBL es vacío",
+          "retorno": "ERROR",
+          "codigo": "2568",
+          "mensaje": "El XML no contiene el tag o no existe informacion en el Numero de documento de identidad del conductor.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Secundario' y existe 'Número de licencia de conducir' de conductor secundario con valor diferente de vacío, no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2568",
+          "mensaje": "El XML no contiene el tag o no existe informacion en el Numero de documento de identidad del conductor.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de documento de identidad del conductor' es \"1\", el fomato del Tag UBL es diferente a numérico de 8 dígitos",
+          "retorno": "ERROR",
+          "codigo": "2569",
+          "mensaje": "Documento identidad del conductor - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de documento de identidad del conductor' es \"1\", el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3359",
+          "mensaje": "El numero de DNI del conductor no existe",
+          "canal": "REST",
+          "listado": "Padrón RENIEC"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:ID@schemeID",
+          "condicion": "Si el 'Tipo de documento de identidad del conductor' es diferente a '1' y diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 15 caracteres (se considera cualquier carácter, no se permite ningún otro 'whitespace character': espacio, salto de línea, tab, fin de línea, etc.)",
+          "retorno": "ERROR",
+          "codigo": "2569",
+          "mensaje": "Documento identidad del conductor - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 47,
+      "dato": "Apellidos y nombres del conductor",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Secundario' y existe 'Número de licencia de conducir' de conductor secundario con valor diferente de vacío, no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3360",
+          "mensaje": "Debe consignar informacion de los nombres del conductor",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4409",
+          "mensaje": "Los nombres y/o apellidos del conductor no cumplen con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FamilyName",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Secundario' y existe 'Número de licencia de conducir' de conductor secundario con valor diferente de vacío, no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "3361",
+          "mensaje": "Debe consignar informacion de los apellidos del conductor",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cbc:FirstName",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4409",
+          "mensaje": "Los nombres y/o apellidos del conductor no cumplen con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 48,
+      "dato": "Número de licencia de conducir",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..10",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+          "condicion": "Si el 'Tipo de Conductor' es igual a 'Secundario' y existe 'Número de documento de identidad' de conductor secundario con valor diferente de vacío, no existe el Tag UBL o es vacío",
+          "retorno": "ERROR",
+          "codigo": "2572",
+          "mensaje": "El XML no contiene el tag o no existe informacion del Numero de licencia del conductor.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 9 a 10 caracteres (no se permite solamente ceros)",
+          "retorno": "ERROR",
+          "codigo": "2573",
+          "mensaje": "Numero de licencia del conductor - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:DriverPerson/cac:IdentityDocumentReference/cbc:ID",
+          "condicion": "Si el Tag UBL existe y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "OBSERV",
+          "codigo": "4412",
+          "mensaje": "El Numero de licencia de conducir no se encuentra en las bases consultadas",
+          "canal": "REST",
+          "listado": "Licencias MTC"
+        }
+      ]
+    },
+    {
+      "n": 49,
+      "dato": "Identificador del traslado",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an11",
+      "formato": "\"SUNAT_Envio\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:ID",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "-",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 50,
+      "dato": "Fecha de Inicio del traslado",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..10",
+      "formato": "YYYY-MM-DD",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:TransitPeriod/cbc:StartDate",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:TransitPeriod/cbc:StartDate",
+          "condicion": "No existe el Tag UBL",
+          "retorno": "ERROR",
+          "codigo": "3406",
+          "mensaje": "El XML no contiene el tag o no existe informacion de la fecha de inicio de traslado",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:TransitPeriod/cbc:StartDate",
+          "condicion": "Si existe y el valor del Tag UBL es menor a la 'Fecha de emisión' de la guía (cbc:IssueDate)",
+          "retorno": "ERROR",
+          "codigo": "3343",
+          "mensaje": "La Fecha de inicio del traslado debe ser mayor o igual a la Fecha de emision del documento",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:TransitPeriod/cbc:StartDate",
+          "condicion": "Si existe y el Tag UBL no cumple con el formato",
+          "retorno": "ERROR",
+          "codigo": "3407",
+          "mensaje": "El valor ingresado  como fecha de inicio no cumple con el estandar (YYYY-MM-DD)",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 51,
+      "dato": "Anotación opcional sobre los bienes a transportar",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "n1",
+      "formato": "\"0\"",
+      "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:OrderLineReference/cbc:LineID",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "-",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cac:Item/cbc:Description",
+          "condicion": "(Si existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '09' con serie que empieza con número) \no \n(existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '82'), no existe un cac:DespatchLine con cbc:ID con valor cero y que contenga el campo cac:Item/cbc:Description diferente de vacío",
+          "retorno": "OBSERV",
+          "codigo": "4429",
+          "mensaje": "La anotacion opcional sobre los bienes a transportar no existe o no contiene informacion",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "(Si existe 'Indicador de traslado total de bienes' y existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a '01' o '04', con serie que empieza con número)\no\n(existe 'Indicador de traslado total de bienes' y existe 'Documento relacionado' con 'Código de tipo de documento relacionado' igual a  '03', '12' o '48'),  no existe un cac:DespatchLine con cbc:ID con valor cero y que contenga el campo cac:Item/cbc:Description diferente de vacío",
+          "retorno": "OBSERV",
+          "codigo": "4429",
+          "mensaje": "La anotacion opcional sobre los bienes a transportar no existe o no contiene informacion",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:DespatchLine/cbc:ID",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de 3 a 500 caracteres (se considera cualquier carácter, permite \"whitespace character\": espacio, salto de línea, fin de línea, tab, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4430",
+          "mensaje": "La anotacion opcional sobre los bienes a transportar no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 52,
+      "dato": "Peso bruto total de la carga\n\nUnidad de medida del peso bruto",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..16",
+      "formato": "n(12,3)",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:GrossWeightMeasure",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:GrossWeightMeasure",
+          "condicion": "No existe el Tag UBL",
+          "retorno": "ERROR",
+          "codigo": "2880",
+          "mensaje": "Es obligatorio ingresar el peso bruto total de la guía",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:GrossWeightMeasure",
+          "condicion": "El formato del Tag UBL es diferente a decimal positivo de 12 enteros y 3 decimales",
+          "retorno": "ERROR",
+          "codigo": "2523",
+          "mensaje": "GrossWeightMeasure - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:GrossWeightMeasure@unitCode",
+          "condicion": "El valor del atributo es vacío",
+          "retorno": "ERROR",
+          "codigo": "2881",
+          "mensaje": "Es obligatorio indicar la unidad de medida del Peso Total de la guía",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:GrossWeightMeasure",
+          "condicion": "El valor del atributo es diferente 'KGM' y diferente de 'TNE'",
+          "retorno": "ERROR",
+          "codigo": "2523",
+          "mensaje": "GrossWeightMeasure - El dato ingresado no cumple con el formato establecido.",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 53,
+      "dato": "Indicador de traslado total de bienes",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an…50",
+      "formato": "\"SUNAT_Envio_IndicadorTrasladoTotal\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "Existe más de un Tag UBL con valor \"SUNAT_Envio_IndicadorTrasladoTotal\"",
+          "retorno": "ERROR",
+          "codigo": "3344",
+          "mensaje": "El indicador no debe repetirse",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 54,
+      "dato": "Indicador de retorno de vehículo con envases o embalajes vacíos",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..50",
+      "formato": "\"SUNAT_Envio_IndicadorRetornoVehiculoEnvaseVacio\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "Si existe el Tag UBL y las 6 primeras posiciones es \"SUNAT_\", el valor del Tag UBL es diferente de alguno de los siguientes valores:\nSUNAT_Envio_IndicadorTransbordoProgramado\nSUNAT_Envio_IndicadorRetornoVehiculoEnvaseVacio\nSUNAT_Envio_IndicadorRetornoVehiculoVacio\nSUNAT_Envio_IndicadorTrasporteSubcontratado\nSUNAT_Envio_IndicadorPagadorFlete_Remitente\nSUNAT_Envio_IndicadorPagadorFlete_Subcontratador\nSUNAT_Envio_IndicadorPagadorFlete_Tercero\nSUNAT_Envio_IndicadorTrasladoTotal",
+          "retorno": "ERROR",
+          "codigo": "3388",
+          "mensaje": "El indicador no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "Existe más de un Tag UBL con valor \"SUNAT_Envio_IndicadorRetornoVehiculoEnvaseVacio\"",
+          "retorno": "ERROR",
+          "codigo": "3344",
+          "mensaje": "El indicador no debe repetirse",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 55,
+      "dato": "Indicador de retorno de vehículo vacío",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an…50",
+      "formato": "\"SUNAT_Envio_IndicadorRetornoVehiculoVacio\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "Existe más de un Tag UBL con valor \"SUNAT_Envio_IndicadorRetornoVehiculoVacio\"",
+          "retorno": "ERROR",
+          "codigo": "3344",
+          "mensaje": "El indicador no debe repetirse",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 56,
+      "dato": "Indicador de Transbordo Programado",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..50",
+      "formato": "\"SUNAT_Envio_IndicadorTransbordoProgramado\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "Existe más de un Tag UBL con valor \"SUNAT_Envio_IndicadorTransbordoProgramado\"",
+          "retorno": "ERROR",
+          "codigo": "3344",
+          "mensaje": "El indicador no debe repetirse",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 57,
+      "dato": "Indicador de transporte subcontratado",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..50",
+      "formato": "\"SUNAT_Envio_IndicadorTrasporteSubcontratado\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "Existe más de un Tag UBL con valor \"SUNAT_Envio_IndicadorTrasporteSubcontratado\"",
+          "retorno": "ERROR",
+          "codigo": "3344",
+          "mensaje": "El indicador no debe repetirse",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 58,
+      "dato": "Indicador de pagador de flete",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..50",
+      "formato": "\"SUNAT_Envio_IndicadorPagadorFlete_Remitente\"\n\"SUNAT_Envio_IndicadorPagadorFlete_Subcontratador\"\n\"SUNAT_Envio_IndicadorPagadorFlete_Tercero\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "No existe un Tag UBL con valor \"SUNAT_Envio_IndicadorPagadorFlete_Remitente\" o\n\"SUNAT_Envio_IndicadorPagadorFlete_Subcontratador\" o\n\"SUNAT_Envio_IndicadorPagadorFlete_Tercero\"",
+          "retorno": "OBSERV",
+          "codigo": "4388",
+          "mensaje": "Debe consignar el Indicador de pagador de flete",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cbc:SpecialInstructions",
+          "condicion": "Existe más de un Tag UBL con las primeras 34 posiciones con valor \"SUNAT_Envio_IndicadorPagadorFlete_\"",
+          "retorno": "ERROR",
+          "codigo": "3344",
+          "mensaje": "El indicador no debe repetirse",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 59,
+      "dato": "Tipo de evento",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an1",
+      "formato": "1-Transbordo no programado\n2-Imposibilidad arribo\n3-Imposibilidad entrega",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:TransportEvent/cbc:TransportEventTypeCode",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:ShipmentStage/cac:TransportEvent/cbc:TransportEventTypeCode",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío\nNota: Este Tag es de uso exclusivo cuando se trata de una 'Guía por eventos', y no debe ser enviado",
+          "retorno": "ERROR",
+          "codigo": "3374",
+          "mensaje": "No debe consignar el el Tipo de evento",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 60,
+      "dato": "Tipo y número de documento de identidad  del subcontratador",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an11",
+      "formato": "\"SUNAT_Envio\"",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cbc:ID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cbc:ID",
+          "condicion": "<<< SIN VALIDACIÓN >>>",
+          "retorno": "-",
+          "codigo": "-",
+          "mensaje": "-",
+          "canal": "",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cac:LogisticsOperatorParty/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si existe el 'Indicador de transporte subcontratado', no existe el atributo o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4425",
+          "mensaje": "El XML no contiene el atributo o no existe informacion del tipo de documento de identidad del subcontratador",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cbc:ID",
+          "condicion": "Si existe el atributo y el valor del atributo es diferente a '6'",
+          "retorno": "ERROR",
+          "codigo": "3391",
+          "mensaje": "El Tipo de documento de identidad del subcontratador debe ser 6-Numero de RUC",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cac:LogisticsOperatorParty/cac:PartyIdentification/cbc:ID",
+          "condicion": "Si existe el 'Indicador de transporte subcontratado', no existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4424",
+          "mensaje": "El XML no contiene el tag o no existe informacion del numero de documento de identidad del subcontratador",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cbc:ID",
+          "condicion": "Si existe el Tag UBL, el valor del Tag UBL es el mismo que el 'Número de RUC transportista'",
+          "retorno": "ERROR",
+          "codigo": "3390",
+          "mensaje": "El tipo y numero de documento de identidad del subcontratador es el mismo que del Transportista",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cbc:ID",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío, el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3389",
+          "mensaje": "El Numero de RUC del subcontratador no existe",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        }
+      ]
+    },
+    {
+      "n": 61,
+      "dato": "Apellidos y nombres, denominacion o razón social del subcontratador",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cac:LogisticsOperatorParty/cac:PartyLegalEntity/cbc:RegistrationName",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cac:LogisticsOperatorParty/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "Si existe el 'Indicador de transporte subcontratado', no existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4426",
+          "mensaje": "El XML no contiene el atributo o no existe informacion del nombre o razon social del subcontratador",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:Shipment/cac:Consignment/cac:LogisticsOperatorParty/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro \"whitespace character\": salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4427",
+          "mensaje": "El nombre/razon social del subcontratador no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 62,
+      "dato": "Tipo y número de documento de identidad de quien paga el servicio",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an1",
+      "formato": "(Catálogo N° 06)",
+      "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si existe el 'Indicador de pagador de flete' con valor  'SUNAT_Envio_IndicadorPagadorFlete_Tercero', no existe el atributo o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4401",
+          "mensaje": "El XML no contiene el tag o no existe informacion del tipo de documento de identidad de quien paga el servicio",
+          "canal": "XSL",
+          "listado": "-"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si existe el 'Indicador de pagador de flete' con valor  'SUNAT_Envio_IndicadorPagadorFlete_Tercero', el valor del atributo no está en el listado",
+          "retorno": "ERROR",
+          "codigo": "3399",
+          "mensaje": "El Tipo de documento de identidad de quien paga el servicio es invalido",
+          "canal": "XSL",
+          "listado": "Catálogo (006)"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID",
+          "condicion": "Si existe el 'Indicador de pagador de flete' con valor   'SUNAT_Envio_IndicadorPagadorFlete_Tercero', no existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4402",
+          "mensaje": "El XML no contiene el atributo o no existe informacion del numero de documento de identidad de quien paga el servicio",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad de quien paga el servicio' es '1' y el fomato del Tag UBL es diferente a numérico de 8 dígitos",
+          "retorno": "ERROR",
+          "codigo": "3400",
+          "mensaje": "El Numero de documento de identidad de quien paga el servicio no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad de quien paga el servicio' es '1', el valor del Tag UBL no se encuentra en base RENIEC",
+          "retorno": "ERROR",
+          "codigo": "3401",
+          "mensaje": "El Numero de DNI de quien paga el servicio no existe",
+          "canal": "REST",
+          "listado": "Padrón RENIEC"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad de quien paga el servicio' es '6', el formato del Tag UBL es diferente a numérico de 11 dígitos",
+          "retorno": "ERROR",
+          "codigo": "3400",
+          "mensaje": "El Numero de documento de identidad de quien paga el servicio no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si 'Tipo de documento de identidad de quien paga el servicio' es '6', el valor del Tag UBL no se encuentra en el listado",
+          "retorno": "ERROR",
+          "codigo": "3402",
+          "mensaje": "El Numero de RUC de quien paga el servicio no existe",
+          "canal": "REST",
+          "listado": "Contribuyentes"
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyIdentification/cbc:ID@schemeID",
+          "condicion": "Si existe 'Tipo de documento de identidad de quien paga el servicio' y es diferente a '1', '6' y vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 15 caracteres (se considera cualquier carácter, no permite 'whitespace character': espacio, salto de línea, fin de línea, tab, etc.)",
+          "retorno": "ERROR",
+          "codigo": "3400",
+          "mensaje": "El Numero de documento de identidad de quien paga el servicio no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 63,
+      "dato": "Apellidos y nombres, denominacion o razón social de quien paga el servicio",
+      "nivel": "Global",
+      "condicion": "C",
+      "tipo": "an..250",
+      "formato": "",
+      "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+      "validaciones": [
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "Si existe el 'Indicador de pagador de flete' con valor  'SUNAT_Envio_IndicadorPagadorFlete_Tercero', no existe el Tag UBL o es vacío",
+          "retorno": "OBSERV",
+          "codigo": "4370",
+          "mensaje": "El XML no contiene el tag o no existe informacion del nombre o razon social de quien paga el servicio",
+          "canal": "XSL",
+          "listado": ""
+        },
+        {
+          "xpath": "/DespatchAdvice/cac:OriginatorCustomerParty/cac:Party/cac:PartyLegalEntity/cbc:RegistrationName",
+          "condicion": "Si existe el Tag UBL y es diferente de vacío, el formato del Tag UBL es diferente a alfanumérico de hasta 250 caracteres (se considera cualquier carácter incluido espacio, no se permite ningún otro 'whitespace character': salto de línea, tab, fin de línea, etc. Tampoco se permite solo espacios en blanco)",
+          "retorno": "OBSERV",
+          "codigo": "4423",
+          "mensaje": "El nombre o razon social de quien paga el servicio no cumple con el formato establecido",
+          "canal": "XSL",
+          "listado": ""
+        }
+      ]
+    },
+    {
+      "n": 64,
+      "dato": "Firma digital",
+      "nivel": "Global",
+      "condicion": "M",
+      "tipo": "an..3000",
+      "formato": "",
+      "xpath": "",
+      "validaciones": [
+        {
+          "xpath": "",
+          "condicion": "La firma digital no existe",
+          "retorno": "ERROR",
+          "codigo": "1059",
+          "mensaje": "El XML no contiene firma digital.",
+          "canal": "",
+          "listado": "Firmas digitales vigentes"
+        },
+        {
+          "xpath": "",
+          "condicion": "La firma digital no cumple los requisitos de vigencia.",
+          "retorno": "ERROR",
+          "codigo": "2336",
+          "mensaje": "Ocurrió un error en el proceso de validación de la firma digital",
+          "canal": "",
+          "listado": ""
+        }
+      ]
+    }
+  ]
+}

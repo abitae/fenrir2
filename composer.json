@@ -1,0 +1,52 @@
+{
+    "name": "open9/cpe",
+    "description": "Librería PHP original de facturación electrónica y guías de remisión para Perú",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "ext-bcmath": "*",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-openssl": "*",
+        "ext-zip": "*",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0",
+        "psr/log": "^3.0",
+        "robrichards/xmlseclibs": "^5.0.3"
+    },
+    "require-dev": {
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^12.0",
+        "squizlabs/php_codesniffer": "^4.0"
+    },
+    "suggest": {
+        "ext-soap": "Necesaria cuando se utilice el adaptador SOAP de CPE"
+    },
+    "autoload": {
+        "psr-4": {
+            "Open9\\Cpe\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Open9\\Cpe\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse",
+        "lint": "phpcs",
+        "lint-fix": "phpcbf"
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.0"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

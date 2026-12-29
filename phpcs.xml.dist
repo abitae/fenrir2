@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<ruleset name="Open9 CPE">
+    <description>PSR-12 para Open9 CPE</description>
+    <file>src</file>
+    <file>tests</file>
+    <file>examples</file>
+    <arg name="colors"/>
+    <arg value="p"/>
+    <rule ref="PSR12"/>
+</ruleset>

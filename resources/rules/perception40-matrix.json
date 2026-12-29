@@ -1,0 +1,22 @@
+{
+  "profile": "40",
+  "source": "SUN-03",
+  "sheet": "Percepciones1_0",
+  "published": "2026-12-17",
+  "root": "Perception",
+  "ublVersion": "2.0",
+  "customizationId": "1.0",
+  "xmlSerialization": "BLOCKED",
+  "blockReason": "SUN-03 no publica el URI de namespace; faltan XSD/XSL SUN-04/SUN-05.",
+  "fields": [
+    {"n": 1, "xpath": "/Perception/cbc:UBLVersionID", "condition": "M", "value": "2.0"},
+    {"n": 2, "xpath": "/Perception/cbc:CustomizationID", "condition": "M", "value": "1.0"},
+    {"n": 4, "xpath": "/Perception/cbc:ID", "condition": "M", "format": "[P][A-Z0-9]{3}-[0-9]{1,8}|[0-9]{1,4}-[0-9]{1,8}"},
+    {"n": 8, "xpath": "/Perception/cac:AgentParty/cac:PartyIdentification/cbc:ID", "condition": "M"},
+    {"n": 19, "xpath": "/Perception/cac:ReceiverParty/cac:PartyIdentification/cbc:ID", "condition": "M"},
+    {"n": 30, "xpath": "/Perception/sac:SUNATPerceptionSystemCode", "condition": "M", "catalog": "22"},
+    {"n": 31, "xpath": "/Perception/sac:SUNATPerceptionPercent", "condition": "M"},
+    {"n": 33, "xpath": "/Perception/cbc:TotalInvoiceAmount", "condition": "M"},
+    {"n": 35, "xpath": "/Perception/sac:SUNATTotalCashed", "condition": "M"}
+  ]
+}

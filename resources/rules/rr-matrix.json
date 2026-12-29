@@ -1,0 +1,19 @@
+{
+  "profile": "RR",
+  "source": "SUN-03",
+  "sheet": "Resumen de reversiones1_0",
+  "published": "2026-12-17",
+  "root": "VoidedDocuments",
+  "ublVersion": "2.0",
+  "customizationId": "1.0",
+  "idFormat": "RR-<Fecha>-#####",
+  "fields": [
+    {"n": 1, "xpath": "/VoidedDocuments/cbc:UBLVersionID", "condition": "M", "value": "2.0"},
+    {"n": 2, "xpath": "/VoidedDocuments/cbc:CustomizationID", "condition": "M", "value": "1.0"},
+    {"n": 3, "xpath": "/VoidedDocuments/cbc:ID", "condition": "M"},
+    {"n": 10, "xpath": "/VoidedDocuments/sac:VoidedDocumentsLine/cbc:DocumentTypeCode", "condition": "M", "values": ["20", "40"]},
+    {"n": 11, "xpath": "/VoidedDocuments/sac:VoidedDocumentsLine/sac:DocumentSerialID", "condition": "M"},
+    {"n": 12, "xpath": "/VoidedDocuments/sac:VoidedDocumentsLine/sac:DocumentNumberID", "condition": "M"},
+    {"n": 13, "xpath": "/VoidedDocuments/sac:VoidedDocumentsLine/sac:VoidReasonDescription", "condition": "M"}
+  ]
+}

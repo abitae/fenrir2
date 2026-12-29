@@ -1,0 +1,22 @@
+{
+  "profile": "20",
+  "source": "SUN-03",
+  "sheet": "Retenciones1_0",
+  "published": "2026-12-17",
+  "root": "Retention",
+  "ublVersion": "2.0",
+  "customizationId": "1.0",
+  "xmlSerialization": "BLOCKED",
+  "blockReason": "SUN-03 no publica el URI de namespace; faltan XSD/XSL SUN-04/SUN-05.",
+  "fields": [
+    {"n": 1, "xpath": "/Retention/cbc:UBLVersionID", "condition": "M", "value": "2.0"},
+    {"n": 2, "xpath": "/Retention/cbc:CustomizationID", "condition": "M", "value": "1.0"},
+    {"n": 4, "xpath": "/Retention/cbc:ID", "condition": "M", "format": "[R][A-Z0-9]{3}-[0-9]{1,8}|[0-9]{1,4}-[0-9]{1,8}"},
+    {"n": 7, "xpath": "/Retention/cac:AgentParty/cac:PartyIdentification/cbc:ID", "condition": "M"},
+    {"n": 18, "xpath": "/Retention/cac:ReceiverParty/cac:PartyIdentification/cbc:ID", "condition": "M"},
+    {"n": 29, "xpath": "/Retention/sac:SUNATRetentionSystemCode", "condition": "M", "catalog": "23"},
+    {"n": 30, "xpath": "/Retention/sac:SUNATRetentionPercent", "condition": "M"},
+    {"n": 32, "xpath": "/Retention/cbc:TotalInvoiceAmount", "condition": "M"},
+    {"n": 34, "xpath": "/Retention/sac:SUNATTotalPaid", "condition": "M"}
+  ]
+}

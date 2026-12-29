@@ -1,0 +1,19 @@
+{
+  "source": "SUN-03",
+  "published": "2026-12-17",
+  "notes": "Catálogos 22 y 23 extraídos de AjustesValidacionesCPEv20261217.xlsx. Las tasas son las publicadas en esa hoja; no se extrapolan a otras fechas sin nueva fuente.",
+  "catalog22": {
+    "01": {"description": "Percepción Venta Interna", "percent": "2"},
+    "02": {"description": "Percepción a la adquisición de combustible", "percent": "1"},
+    "03": {"description": "Percepción realizada al agente de percepción con tasa especial", "percent": "0.5"}
+  },
+  "catalog23": {
+    "01": {"description": "Tasa 3%", "percent": "3"},
+    "02": {"description": "Tasa 6%", "percent": "6"}
+  },
+  "catalog19": {
+    "1": "Adicionar",
+    "2": "Modificar",
+    "3": "Anulado"
+  }
+}

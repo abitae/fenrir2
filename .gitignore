@@ -1,0 +1,15 @@
+/vendor/
+/coverage/
+/.phpunit.cache/
+/.phpstan.cache/
+.env
+.env.*
+!.env.example
+/secrets/
+/storage/
+/references/sunat/
+*.pfx
+*.p12
+*.key
+*.pem
+.phpunit.result.cache

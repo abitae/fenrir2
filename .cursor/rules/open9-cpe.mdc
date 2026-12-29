@@ -1,0 +1,13 @@
+---
+description: Reglas permanentes Open9 CPE según el prompt maestro
+alwaysApply: true
+---
+
+Lee `OPEN9-CPE-PROMPT-MAESTRO-CURSOR.md` como especificación principal y `AGENTS.md` como resumen operativo.
+
+- Conserva el código existente; no reinicies el proyecto.
+- No copies Greenter. GRE 09 y GRE 31 son documentos distintos.
+- No inventes reglas fiscales, XPath, catálogos, endpoints ni algoritmos.
+- Si falta evidencia oficial, marca BLOCKED y continúa con requisitos independientes.
+- Tests offline. Sin secretos, producción, Packagist ni commits salvo pedido explícito.
+- Ejecuta validate, test, analyse, lint y audit; registra evidencia real en docs/STATUS.md.
