@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2aa5278489b678e0ed09808e46138ae8",
+    "content-hash": "c4f924073930d1396a042984d7107625",
     "packages": [
         {
             "name": "paragonie/constant_time_encoding",
@@ -2412,6 +2412,7 @@
         "ext-bcmath": "*",
         "ext-dom": "*",
         "ext-libxml": "*",
+        "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-zip": "*"
     },

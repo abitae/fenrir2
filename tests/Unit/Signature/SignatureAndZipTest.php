@@ -43,6 +43,37 @@ final class SignatureAndZipTest extends TestCase
         self::assertFalse($tamperedReport->isValid());
     }
 
+    public function testRejectsWrongCertificateExpiryReferenceDuplicateAndProfile(): void
+    {
+        $xml = (new CarrierGuideXmlBuilder())->build(GreFixtures::carrierGuide());
+        $profile = SignatureProfile::testOnlySha256();
+        $identity = TestCertificates::identity();
+        $safe = new SafeXml();
+        $signed = (new XmlSigner($safe, new SystemClock()))->sign($xml, $identity, $profile);
+        $verifier = new SignatureVerifier($safe);
+        self::assertFalse($verifier->verify($signed, $profile, TestCertificates::identity())->isValid());
+        $late = new \Open9\Cpe\Core\Clock\FixedClock(new \DateTimeImmutable('+7 days'));
+        self::assertFalse((new SignatureVerifier($safe, $late))->verify($signed, $profile, $identity)->isValid());
+        $wrong = new SignatureProfile(
+            $profile->canonicalizationUri(),
+            $profile->signatureMethodUri(),
+            $profile->digestMethodUri(),
+            'invalid',
+            'TEST_ONLY',
+        );
+        self::assertFalse($verifier->verify($signed, $wrong, $identity)->isValid());
+        foreach (
+            [
+            str_replace('URI=""', 'URI="#otro"', $signed->bytes()),
+            str_replace('</ds:Signature>', '</ds:Signature><ds:Signature/>', $signed->bytes()),
+            ] as $bytes
+        ) {
+            self::assertNotSame($signed->bytes(), $bytes);
+            $changed = new SignedXml($bytes, $xml->documentId(), $xml->rootLocalName(), $profile->source());
+            self::assertFalse($verifier->verify($changed, $profile, $identity)->isValid());
+        }
+    }
+
     public function testPacksZipWithCanonicalNameAndHash(): void
     {
         $unsigned = (new CarrierGuideXmlBuilder())->build(GreFixtures::carrierGuide());

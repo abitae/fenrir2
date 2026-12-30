@@ -6,12 +6,12 @@ namespace Open9\Cpe\Tests\Support;
 
 use Nyholm\Psr7\Response;
 use Psr\Http\Client\ClientExceptionInterface;
-use Psr\Http\Client\ClientInterface;
+use Open9\Cpe\Gre\OfflineGreClient;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use RuntimeException;
 
-final class MockHttpClient implements ClientInterface
+final class MockHttpClient implements OfflineGreClient
 {
     /** @var list<array{status?: int, body?: string, throw?: string}> */
     private array $queue = [];

@@ -44,7 +44,12 @@ final class TaxEngine
         $scale = $context->amountScale();
         $mode = $context->roundingMode();
         $prepared = [];
+        $lineIds = [];
         foreach ($lines as $line) {
+            if (isset($lineIds[$line->lineId()])) {
+                throw InvalidValue::because('El número de línea está duplicado: ' . $line->lineId() . '.');
+            }
+            $lineIds[$line->lineId()] = true;
             $prepared[] = $this->prepareLine($line, $context);
         }
 
@@ -145,8 +150,8 @@ final class TaxEngine
      */
     private function applyGlobalDiscount(array $prepared, Decimal $globalDiscount, TaxContext $context): array
     {
-        if ($globalDiscount->isNegative() || $globalDiscount->equals(Decimal::zero($globalDiscount->scale()))) {
-            throw InvalidValue::because('El descuento global debe ser positivo.');
+        if ($globalDiscount->isNegative()) {
+            throw InvalidValue::because('El descuento global no puede ser negativo.');
         }
 
         $scale = $context->amountScale();

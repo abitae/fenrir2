@@ -29,7 +29,7 @@ final class GreFixtures
         $carrier = Party::withRuc(Ruc::fromString('20100000001'), 'Transportes Ficticios SAC');
         $sender = Party::withRuc(Ruc::fromString('20100000002'), 'Remitente Ficticio SAC');
         $recipient = Party::withRuc(Ruc::fromString('20100000003'), 'Destinatario Ficticio SAC');
-        $secondaryVehicles = $withSecondary ? [new Vehicle('SEC001', 'TUCSEC001')] : [];
+        $secondaryVehicles = $withSecondary ? [new Vehicle('SEC001', 'TUCSEC0001')] : [];
         $secondaryDrivers = $withSecondary
             ? [new Driver(
                 DriverRole::Secondary,
@@ -44,7 +44,7 @@ final class GreFixtures
             arrival: new TransportLocation(Ubigeo::fromString('150122'), 'Av Llegada 456'),
             grossWeight: new Weight(Decimal::fromString('12.500', 3), 'KGM'),
             startDate: new DateTimeImmutable('2026-12-29'),
-            mainVehicle: new Vehicle('ABC123', 'TUC123456'),
+            mainVehicle: new Vehicle('ABC123', 'TUC1234567'),
             secondaryVehicles: $secondaryVehicles,
             principalDriver: new Driver(
                 DriverRole::Principal,

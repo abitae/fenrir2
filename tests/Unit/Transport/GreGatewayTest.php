@@ -35,6 +35,176 @@ use ZipArchive;
 
 final class GreGatewayTest extends TestCase
 {
+    public function testReplayAndLateQueryNeverReachTransport(): void
+    {
+        [$gateway, $http, $archive, $token] = $this->preparedGateway();
+        $id = $archive->documentId();
+        $store = new InMemorySubmissionStore();
+        $worker = new GreOrchestrator(
+            new XmlSigner(new SafeXml(), new SystemClock()),
+            new ArchiveBuilder(new ZipInspector()),
+            $gateway,
+            $store,
+            new InMemoryDocumentLock(),
+        );
+        $xml = (new CarrierGuideXmlBuilder())->build(GreFixtures::carrierGuide());
+        $identity = TestCertificates::identity();
+        foreach ([WorkflowState::Processing, WorkflowState::Submitting, WorkflowState::Completed] as $state) {
+            $store->saveWorkflow($id, $state);
+            try {
+                $worker->submit($xml, $identity, SignatureProfile::testOnlySha256(), $token);
+                self::fail('Reenvío permitido');
+            } catch (CpeException) {
+                self::assertSame($state, $store->findWorkflow($id));
+                self::assertCount(0, $http->requests());
+            }
+        }
+        $other = \Open9\Cpe\Core\ValueObject\DocumentId::fromParts('20100000001', '31', 'V001', 2);
+        foreach ([$other, $id] as $target) {
+            $store->saveTicket($target, '7f7b00ab-4fee-4ae2-9e04-fbd16ca18677');
+            $store->saveFiscalOutcome($id, FiscalOutcome::Accepted);
+            try {
+                $worker->query($target, $archive, $token);
+                self::fail('Consulta incompatible');
+            } catch (CpeException) {
+                self::assertCount(0, $http->requests());
+                self::assertSame(FiscalOutcome::Accepted, $store->findFiscalOutcome($id));
+            }
+        }
+    }
+
+    public function testContradictoryDocumentResponsesCannotAuthorizeTransit(): void
+    {
+        $response = '<cac:DocumentResponse><cac:Response><cbc:ResponseCode>0</cbc:ResponseCode></cac:Response>'
+            . '<cac:DocumentReference><cbc:ID>V001-1</cbc:ID></cac:DocumentReference></cac:DocumentResponse>';
+        $xml = '<ApplicationResponse xmlns="urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2"'
+            . ' xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"'
+            . ' xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">'
+            . $response . str_replace('>0<', '>2001<', $response) . '</ApplicationResponse>';
+        $parser = new CdrParser(new SafeXml(), new ZipInspector());
+        $single = str_replace(str_replace('>0<', '>2001<', $response), '', $xml);
+        $issuer = '<cac:IssuerParty><cac:PartyIdentification><cbc:ID>20100000002</cbc:ID>'
+            . '</cac:PartyIdentification></cac:IssuerParty>';
+        $cases = [
+            $xml,
+            str_replace($response, str_replace('>0<', '>2001<', $response) . $response, $single),
+            str_replace('</cac:DocumentReference>', $issuer . '</cac:DocumentReference>', $single),
+            str_replace('</cbc:ID>', '</cbc:ID><cbc:DocumentTypeCode>09</cbc:DocumentTypeCode>', $single),
+            str_replace('</cbc:ID>', '</cbc:ID><cbc:ID>V001-1</cbc:ID>', $single),
+        ];
+        foreach ($cases as $invalid) {
+            try {
+                $parser->parseXml($invalid, GreFixtures::carrierGuide()->id());
+                self::fail('CDR ambigua o ajena.');
+            } catch (CpeException $exception) {
+                self::assertNotEmpty($exception->getMessage());
+            }
+        }
+    }
+
+    public function testRestFailuresAndInvalidTicketsAreSanitized(): void
+    {
+        [$gateway, $http, $archive, $token] = $this->preparedGateway();
+        foreach (
+            [
+            ['status' => 403], ['status' => 429], ['status' => 503], ['status' => 408],
+            ['throw' => 'Bearer private'],
+            ['body' => '{"numTicket":"------------------------------------","fecRecepcion":"x"}'],
+            ['body' => '{"numTicket":[],"fecRecepcion":""}'],
+            ['body' => '{}'],
+            ] as $failure
+        ) {
+            $http->enqueue($failure);
+            try {
+                $gateway->submit($archive, $token);
+                self::fail('El transporte devolvió un ticket inválido.');
+            } catch (\Open9\Cpe\Core\Exception\SubmissionException $exception) {
+                self::assertSame(($failure['status'] ?? null) !== 403, $exception->requiresReconciliation());
+                self::assertStringNotContainsString('private', $exception->getMessage());
+                self::assertNull($exception->getPrevious());
+            }
+        }
+    }
+
+    public function testMissingOrContradictoryCdrCannotReleaseTransport(): void
+    {
+        [$gateway, $http, $archive, $token] = $this->preparedGateway();
+        $ticket = new \Open9\Cpe\Gre\GreTicket(\Open9\Cpe\Tests\Support\GreLab::TICKET, '');
+        $http->enqueue(['body' => '{"codRespuesta":"0"}']);
+        $missing = $gateway->query($ticket, $token, $archive);
+        self::assertFalse($missing->allowsTransit());
+        self::assertSame(WorkflowState::ReconciliationRequired, $missing->workflowState());
+        $http->enqueue(['body' => json_encode([
+            'codRespuesta' => '99',
+            'indCdrGenerado' => '1',
+            'arcCdr' => base64_encode($this->cdrZip('V001-1', '2001', 'Rechazo ficticio')),
+        ], JSON_THROW_ON_ERROR)]);
+        $rejected = $gateway->query($ticket, $token, $archive);
+        self::assertFalse($rejected->allowsTransit());
+        self::assertSame(FiscalOutcome::Rejected, $rejected->fiscalOutcome());
+        foreach (['98', '99'] as $response) {
+            $http->enqueue(['body' => json_encode([
+                'codRespuesta' => $response,
+                'indCdrGenerado' => '1',
+                'arcCdr' => base64_encode($this->cdrZip('V001-1', '0', 'Aceptado')),
+            ], JSON_THROW_ON_ERROR)]);
+            try {
+                $gateway->query($ticket, $token, $archive);
+                self::fail('CDR contradictoria.');
+            } catch (CpeException $exception) {
+                self::assertStringContainsString('CDR', $exception->getMessage());
+            }
+        }
+    }
+
+    public function testCacheSeparatesEnvironmentsAndRenewsExpiredTokens(): void
+    {
+        $http = new MockHttpClient();
+        foreach (['first', 'renewed', 'other'] as $value) {
+            $json = json_encode(['access_token' => $value, 'expires_in' => 120], JSON_THROW_ON_ERROR);
+            $http->enqueue(['body' => $json]);
+        }
+        $factory = new Psr17Factory();
+        $cache = new TokenCache();
+        foreach ([['a', 0, 'first'], ['a', 180, 'renewed'], ['b', 180, 'other']] as [$env, $seconds, $expected]) {
+            $credentials = new OAuthCredentials(
+                'demo',
+                'mock',
+                GreFixtures::carrierGuide()->id()->issuerRuc(),
+                'demo',
+                'mock',
+                ServiceScope::Gre,
+                $env,
+            );
+            $provider = new OAuthTokenProvider(
+                $http,
+                $factory,
+                $factory,
+                new FixedClock(new DateTimeImmutable('@' . $seconds)),
+                $cache,
+            );
+            self::assertSame($expected, $provider->get($credentials)->value());
+        }
+        self::assertCount(3, $http->requests());
+    }
+
+    public function testRealClientIsBlockedBeforePostWhileProfileUnverified(): void
+    {
+        [, , $archive, $token] = $this->preparedGateway();
+        $client = $this->createMock(\Psr\Http\Client\ClientInterface::class);
+        $client->expects(self::never())->method('sendRequest');
+        $factory = new Psr17Factory();
+        $gateway = new GreGateway(
+            $client,
+            $factory,
+            $factory,
+            new CdrParser(new SafeXml(), new ZipInspector()),
+            HashEncoding::Hex,
+        );
+        $this->expectExceptionMessage('OPEN-03');
+        $gateway->submit($archive, $token);
+    }
+
     public function testOauthUsesFormBodyAndCachesByCompanyScope(): void
     {
         $http = new MockHttpClient();
@@ -318,6 +488,21 @@ final class GreGatewayTest extends TestCase
         self::assertFalse($lock->acquire($id));
         $lock->release($id);
         self::assertTrue($lock->acquire($id));
+    }
+
+    public function testCdrWithoutDocumentReferenceCannotBecomeAccepted(): void
+    {
+        $parser = new CdrParser(new SafeXml(), new ZipInspector());
+        $xml = '<ApplicationResponse xmlns="urn:oasis:names:specification:ubl:schema:xsd:ApplicationResponse-2"'
+            . ' xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">'
+            . '<cbc:ResponseCode>0</cbc:ResponseCode><cbc:Description>Aceptado</cbc:Description>'
+            . '</ApplicationResponse>';
+
+        $this->expectException(CpeException::class);
+        $parser->parseXml(
+            $xml,
+            \Open9\Cpe\Core\ValueObject\DocumentId::fromParts('20100000001', '31', 'V001', 1),
+        );
     }
 
     /**

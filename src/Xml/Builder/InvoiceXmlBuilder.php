@@ -23,6 +23,7 @@ final class InvoiceXmlBuilder
         $writer->cbc($root, 'ID', $invoice->id()->seriesAndNumber());
         $writer->cbc($root, 'IssueDate', $invoice->issueAt()->format('Y-m-d'));
         $writer->cbc($root, 'IssueTime', $invoice->issueAt()->format('H:i:s'));
+        $writer->cbc($root, 'ProfileID', $invoice->operationTypeCode());
         $type = $writer->cbc($root, 'InvoiceTypeCode', $invoice->id()->type()->code());
         $type->setAttribute('listID', $invoice->operationTypeCode());
         $type->setAttribute('listAgencyName', 'PE:SUNAT');
@@ -49,19 +50,7 @@ final class InvoiceXmlBuilder
         $customerLegal = $writer->cac($customerParty, 'PartyLegalEntity');
         $writer->cbc($customerLegal, 'RegistrationName', $invoice->customer()->legalName());
 
-        $taxTotal = $writer->cac($root, 'TaxTotal');
-        $taxAmount = $writer->cbc($taxTotal, 'TaxAmount', $calc->taxAmount()->value());
-        $taxAmount->setAttribute('currencyID', $currency);
-        $subtotal = $writer->cac($taxTotal, 'TaxSubtotal');
-        $taxable = $writer->cbc($subtotal, 'TaxableAmount', $calc->taxedSaleAmount()->value());
-        $taxable->setAttribute('currencyID', $currency);
-        $subTax = $writer->cbc($subtotal, 'TaxAmount', $calc->taxAmount()->value());
-        $subTax->setAttribute('currencyID', $currency);
-        $category = $writer->cac($subtotal, 'TaxCategory');
-        $scheme = $writer->cac($category, 'TaxScheme');
-        $writer->cbc($scheme, 'ID', '1000');
-        $writer->cbc($scheme, 'Name', 'IGV');
-        $writer->cbc($scheme, 'TaxTypeCode', 'VAT');
+        TaxXmlSupport::appendTaxTotal($writer, $root, $calc, $currency);
 
         $monetary = $writer->cac($root, 'LegalMonetaryTotal');
         $lineExt = $writer->cbc($monetary, 'LineExtensionAmount', $calc->lineExtensionAmount()->value());
@@ -102,21 +91,7 @@ final class InvoiceXmlBuilder
             $priceAmount = $writer->cbc($alt, 'PriceAmount', $line->salePrice()->value());
             $priceAmount->setAttribute('currencyID', $currency);
             $writer->cbc($alt, 'PriceTypeCode', $line->payable() ? '01' : '02');
-            $lineTax = $writer->cac($invoiceLine, 'TaxTotal');
-            $lineTaxAmount = $writer->cbc($lineTax, 'TaxAmount', $line->taxAmount()->value());
-            $lineTaxAmount->setAttribute('currencyID', $currency);
-            $lineSub = $writer->cac($lineTax, 'TaxSubtotal');
-            $lineTaxable = $writer->cbc($lineSub, 'TaxableAmount', $line->taxableAmount()->value());
-            $lineTaxable->setAttribute('currencyID', $currency);
-            $lineTaxValue = $writer->cbc($lineSub, 'TaxAmount', $line->taxAmount()->value());
-            $lineTaxValue->setAttribute('currencyID', $currency);
-            $lineCategory = $writer->cac($lineSub, 'TaxCategory');
-            $writer->cbc($lineCategory, 'Percent', $line->taxRate()->value());
-            $writer->cbc($lineCategory, 'TaxExemptionReasonCode', $line->affectionCode());
-            $lineScheme = $writer->cac($lineCategory, 'TaxScheme');
-            $writer->cbc($lineScheme, 'ID', $line->taxCode());
-            $writer->cbc($lineScheme, 'Name', $line->taxName());
-            $writer->cbc($lineScheme, 'TaxTypeCode', $line->taxTypeCode());
+            TaxXmlSupport::appendLineTax($writer, $invoiceLine, $line, $currency);
             $item = $writer->cac($invoiceLine, 'Item');
             $writer->cbc($item, 'Description', $line->description());
             $price = $writer->cac($invoiceLine, 'Price');

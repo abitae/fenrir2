@@ -12,7 +12,7 @@ final readonly class GreTicket
         private string $number,
         private string $receivedAt,
     ) {
-        if (preg_match('/^[0-9a-fA-F-]{36}$/', $this->number) !== 1) {
+        if (preg_match('/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/iD', $this->number) !== 1) {
             throw InvalidValue::because('El ticket GRE debe ser un UUID.');
         }
     }

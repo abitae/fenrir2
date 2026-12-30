@@ -62,13 +62,23 @@ final class OAuthTokenProvider
             ->withHeader('Accept', 'application/json')
             ->withBody($this->streams->createStream($body));
 
-        $response = $this->http->sendRequest($request);
+        try {
+            $response = $this->http->sendRequest($request);
+        } catch (\Psr\Http\Client\ClientExceptionInterface) {
+            throw new CpeException('Fallo de red durante la autenticación OAuth.');
+        }
         if ($response->getStatusCode() !== 200) {
             throw new CpeException('OAuth respondió HTTP ' . $response->getStatusCode() . '.');
         }
 
         $decoded = json_decode((string) $response->getBody(), true);
-        if (!is_array($decoded) || !isset($decoded['access_token'], $decoded['expires_in'])) {
+        if (
+            !is_array($decoded)
+            || !is_string($decoded['access_token'] ?? null)
+            || trim($decoded['access_token']) === ''
+            || !is_int($decoded['expires_in'] ?? null) && !is_string($decoded['expires_in'] ?? null)
+            || filter_var($decoded['expires_in'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false
+        ) {
             throw new CpeException('La respuesta OAuth no contiene access_token/expires_in.');
         }
 

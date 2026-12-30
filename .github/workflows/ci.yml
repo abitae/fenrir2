@@ -23,7 +23,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: bcmath, dom, libxml, openssl, zip, mbstring, soap
+          extensions: bcmath, dom, libxml, openssl, zip, mbstring, soap, pdo_sqlite
           coverage: none
           tools: composer:v2
 

@@ -62,7 +62,13 @@ final class XmlSigner
             throw new CpeException('No se pudo serializar el XML firmado.');
         }
 
-        return new SignedXml($signed, $xml->documentId(), $xml->rootLocalName(), $profile->source());
+        $result = new SignedXml($signed, $xml->documentId(), $xml->rootLocalName(), $profile->source());
+        $report = (new SignatureVerifier($this->safeXml, $this->clock))->verify($result, $profile, $identity);
+        if (!$report->isValid()) {
+            throw new CpeException(implode(' ', $report->errors()));
+        }
+
+        return $result;
     }
 
     private function appendCacSignature(\DOMDocument $document, SigningIdentity $identity): void

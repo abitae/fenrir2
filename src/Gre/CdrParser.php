@@ -9,6 +9,7 @@ use Open9\Cpe\Core\Exception\CpeException;
 use Open9\Cpe\Core\Result\FiscalOutcome;
 use Open9\Cpe\Core\ValueObject\DocumentId;
 use Open9\Cpe\Xml\Parser\SafeXml;
+use Open9\Cpe\Xml\NamespaceRegistry;
 use ZipArchive;
 
 final class CdrParser
@@ -21,18 +22,8 @@ final class CdrParser
 
     public function parseZip(string $zipBytes, DocumentId $expected): CdrResult
     {
-        $names = $this->zipInspector->inspect($zipBytes);
-        $xmlName = null;
-        foreach ($names as $name) {
-            if (str_ends_with(strtolower($name), '.xml')) {
-                $xmlName = $name;
-                break;
-            }
-        }
-
-        if ($xmlName === null) {
-            throw new CpeException('El ZIP de CDR no contiene XML.');
-        }
+        $xmlName = 'R-' . $expected->filenameStem() . '.xml';
+        $this->zipInspector->inspect($zipBytes, $xmlName);
 
         $tmp = tempnam(sys_get_temp_dir(), 'o9c');
         if ($tmp === false) {
@@ -60,17 +51,53 @@ final class CdrParser
     public function parseXml(string $xml, DocumentId $expected): CdrResult
     {
         $document = $this->safeXml->load($xml);
-        $code = $this->safeXml->stringValue($document, '//cbc:ResponseCode') ?? '';
-        $description = $this->safeXml->stringValue($document, '//cbc:Description') ?? '';
-        $reference = $this->safeXml->stringValue($document, '//cac:DocumentReference/cbc:ID')
-            ?? $this->safeXml->stringValue($document, '//cac:DocumentResponse/cac:DocumentReference/cbc:ID');
-
-        if ($reference !== null && $reference !== $expected->seriesAndNumber() && $reference !== (string) $expected) {
+        $xpath = $this->safeXml->xpath($document);
+        $block = '/doc:ApplicationResponse/cac:DocumentResponse';
+        $ref = $block . '/cac:DocumentReference';
+        $response = $block . '/cac:Response';
+        if ($document->documentElement?->namespaceURI !== NamespaceRegistry::APPLICATION_RESPONSE) {
+            throw new CpeException('Espacio de nombres de CDR incorrecto.');
+        }
+        foreach ([$block, $response, $response . '/cbc:ResponseCode', $ref, $ref . '/cbc:ID'] as $path) {
+            if ($xpath->evaluate("count($path)") !== 1.0) {
+                throw new CpeException('La CDR requiere una respuesta y referencia inequívocas.');
+            }
+        }
+        if (
+            $xpath->evaluate('count(//cac:DocumentResponse)') !== 1.0
+            || $xpath->evaluate('count(//cbc:ResponseCode)') !== 1.0
+            || $xpath->evaluate('count(//cac:DocumentReference)') !== 1.0
+            || $xpath->evaluate('count(//cbc:ResponseCode/* | //cac:DocumentReference/cbc:ID/*)') !== 0.0
+        ) {
+            throw new CpeException('Respuesta CDR ambigua.');
+        }
+        $code = $this->safeXml->stringValue($document, $response . '/cbc:ResponseCode') ?? '';
+        $description = $this->safeXml->stringValue($document, $response . '/cbc:Description') ?? '';
+        $reference = $this->safeXml->stringValue($document, $ref . '/cbc:ID');
+        $issuer = $expected->issuerRuc()->value();
+        foreach (
+            [
+            $ref . '/cbc:DocumentTypeCode' => $expected->type()->code(),
+            $ref . '/cac:IssuerParty/cac:PartyIdentification/cbc:ID' => $issuer,
+            '/doc:ApplicationResponse/cac:ReceiverParty/cac:PartyIdentification/cbc:ID' => $issuer,
+            $response . '/cbc:ReferenceID' => $reference,
+            ] as $path => $value
+        ) {
+            if (
+                $xpath->evaluate("count($path)") > 0
+                && (
+                    $xpath->evaluate("count($path)") !== 1.0
+                    || $this->safeXml->stringValue($document, $path) !== $value
+                )
+            ) {
+                throw new CpeException('La CDR presenta datos incompatibles con el documento.');
+            }
+        }
+        if ($reference !== $expected->seriesAndNumber() && $reference !== (string) $expected) {
             throw new CpeException('La CDR no corresponde a la identidad del documento enviado.');
         }
 
         $notes = [];
-        $xpath = $this->safeXml->xpath($document);
         $noteNodes = $xpath->query('//cbc:Note');
         if ($noteNodes !== false) {
             foreach ($noteNodes as $node) {

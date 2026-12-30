@@ -33,6 +33,8 @@ Ejemplos con datos ficticios:
 php examples/version.php
 php examples/core-identity.php
 php examples/gre31-unsigned.php
+php examples/gre31-reinicio.php
+php examples/gre31-cobertura.php
 php examples/invoice-credit.php
 ```
 
@@ -52,7 +54,7 @@ Los tests no invocan SUNAT. Cualquier prueba de red exige un flag explícito y n
 - GRE transportista 31 y GRE remitente 09: modelo, XML sin firmar y validación local.
 - Firma XMLDSig de laboratorio y verificación; el perfil SUNAT de algoritmos sigue abierto.
 - ZIP canónico, inspección segura y SHA-256 del ZIP.
-- REST GRE, OAuth y CDR contra mocks. Ticket no equivale a aceptación.
+- REST GRE, OAuth y CDR con simulación local. La [guía de integración GRE 31](docs/11-GRE31-ENTREGAS-A-B.md) explica cómo recuperar el ticket y los artefactos con PDO SQLite.
 - Motor tributario decimal: mixto, precio incluido y descuento global. La tasa se aporta por calendario.
 - Factura, boleta, crédito/cuotas, notas, RC/RA y reversión RR.
 - Dominio de retención 20 y percepción 40. El XML 20/40 permanece bloqueado sin XSD/namespace oficial.

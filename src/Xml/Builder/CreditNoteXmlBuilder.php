@@ -55,9 +55,7 @@ final class CreditNoteXmlBuilder
         $customerLegal = $writer->cac($customerParty, 'PartyLegalEntity');
         $writer->cbc($customerLegal, 'RegistrationName', $note->customer()->legalName());
 
-        $taxTotal = $writer->cac($root, 'TaxTotal');
-        $taxAmount = $writer->cbc($taxTotal, 'TaxAmount', $calc->taxAmount()->value());
-        $taxAmount->setAttribute('currencyID', $currency);
+        TaxXmlSupport::appendTaxTotal($writer, $root, $calc, $currency);
 
         $monetary = $writer->cac($root, 'LegalMonetaryTotal');
         $payable = $writer->cbc($monetary, 'PayableAmount', $calc->payableAmount()->value());
@@ -70,6 +68,7 @@ final class CreditNoteXmlBuilder
             $qty->setAttribute('unitCode', $line->unitCode());
             $extension = $writer->cbc($creditLine, 'LineExtensionAmount', $line->lineExtension()->value());
             $extension->setAttribute('currencyID', $currency);
+            TaxXmlSupport::appendLineTax($writer, $creditLine, $line, $currency);
             $item = $writer->cac($creditLine, 'Item');
             $writer->cbc($item, 'Description', $line->description());
             $price = $writer->cac($creditLine, 'Price');

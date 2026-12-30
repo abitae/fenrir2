@@ -16,7 +16,17 @@ final readonly class GreTicketStatus
         private ?CdrResult $cdr,
         private ?string $errorCode,
         private ?string $errorMessage,
+        public ?string $cdrZip = null,
+        public ?string $quarantinedZip = null,
     ) {
+    }
+
+    public function allowsTransit(): bool
+    {
+        return $this->responseCode === '0'
+            && $this->workflowState === WorkflowState::Completed
+            && $this->cdr?->outcome() === $this->fiscalOutcome
+            && in_array($this->fiscalOutcome, [FiscalOutcome::Accepted, FiscalOutcome::AcceptedWithObservations], true);
     }
 
     public function responseCode(): string

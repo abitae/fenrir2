@@ -55,9 +55,7 @@ final class DebitNoteXmlBuilder
         $customerLegal = $writer->cac($customerParty, 'PartyLegalEntity');
         $writer->cbc($customerLegal, 'RegistrationName', $note->customer()->legalName());
 
-        $taxTotal = $writer->cac($root, 'TaxTotal');
-        $taxAmount = $writer->cbc($taxTotal, 'TaxAmount', $calc->taxAmount()->value());
-        $taxAmount->setAttribute('currencyID', $currency);
+        TaxXmlSupport::appendTaxTotal($writer, $root, $calc, $currency);
 
         $monetary = $writer->cac($root, 'RequestedMonetaryTotal');
         $payable = $writer->cbc($monetary, 'PayableAmount', $calc->payableAmount()->value());
@@ -70,6 +68,7 @@ final class DebitNoteXmlBuilder
             $qty->setAttribute('unitCode', $line->unitCode());
             $extension = $writer->cbc($debitLine, 'LineExtensionAmount', $line->lineExtension()->value());
             $extension->setAttribute('currencyID', $currency);
+            TaxXmlSupport::appendLineTax($writer, $debitLine, $line, $currency);
             $item = $writer->cac($debitLine, 'Item');
             $writer->cbc($item, 'Description', $line->description());
             $price = $writer->cac($debitLine, 'Price');

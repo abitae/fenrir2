@@ -6,6 +6,7 @@ namespace Open9\Cpe\Bridge\Laravel;
 
 use Open9\Cpe\Core\Storage\InMemoryDocumentLock;
 use Open9\Cpe\Core\Storage\InMemorySubmissionStore;
+use Open9\Cpe\Core\Storage\FileSubmissionStore;
 
 /**
  * Adaptador de integración. No registra ServiceProvider de Laravel en el núcleo.
@@ -30,6 +31,11 @@ final class Open9CpeAdapter
     public function documentLock(): InMemoryDocumentLock
     {
         return new InMemoryDocumentLock();
+    }
+
+    public function persistentSubmissionStore(string $directory): FileSubmissionStore
+    {
+        return new FileSubmissionStore($directory);
     }
 
     public static function laravelAvailable(): bool

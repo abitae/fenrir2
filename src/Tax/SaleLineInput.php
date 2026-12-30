@@ -25,6 +25,18 @@ final readonly class SaleLineInput
         if (trim($this->description) === '') {
             throw InvalidValue::because('La descripción de la línea no puede estar vacía.');
         }
+        if (trim($this->unitCode) === '') {
+            throw InvalidValue::because('La unidad de medida no puede estar vacía.');
+        }
+        if ($this->quantity->compare(Decimal::zero($this->quantity->scale())) <= 0) {
+            throw InvalidValue::because('La cantidad debe ser positiva.');
+        }
+        if ($this->unitValue->isNegative()) {
+            throw InvalidValue::because('El valor unitario no puede ser negativo.');
+        }
+        if ($this->discount !== null && $this->discount->isNegative()) {
+            throw InvalidValue::because('El descuento de línea no puede ser negativo.');
+        }
     }
 
     public function lineId(): int

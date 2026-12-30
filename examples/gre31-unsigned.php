@@ -34,7 +34,7 @@ $guide = CarrierGuide::create(
         arrival: new TransportLocation(Ubigeo::fromString('150122'), 'Av Llegada 456'),
         grossWeight: new Weight(Decimal::fromString('12.500', 3), 'KGM'),
         startDate: new DateTimeImmutable('2026-12-29'),
-        mainVehicle: new Vehicle('ABC123', 'TUC123456'),
+        mainVehicle: new Vehicle('ABC123', 'TUC1234567'),
         principalDriver: new Driver(
             DriverRole::Principal,
             IdentityDocument::fromParts('1', '12345678'),

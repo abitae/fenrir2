@@ -8,6 +8,7 @@
         "ext-bcmath": "*",
         "ext-dom": "*",
         "ext-libxml": "*",
+        "ext-mbstring": "*",
         "ext-openssl": "*",
         "ext-zip": "*",
         "psr/http-client": "^1.0",
@@ -23,6 +24,7 @@
         "squizlabs/php_codesniffer": "^4.0"
     },
     "suggest": {
+        "ext-pdo_sqlite": "Permite recuperar intentos GRE y evidencias con SqliteGreJournal",
         "ext-soap": "Necesaria cuando se utilice el adaptador SOAP de CPE"
     },
     "autoload": {
