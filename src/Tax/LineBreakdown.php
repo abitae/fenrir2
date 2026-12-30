@@ -24,6 +24,7 @@ final readonly class LineBreakdown
         private Decimal $taxRate,
         private Decimal $salePrice,
         private bool $payable,
+        private ?Decimal $unitSalePrice = null,
     ) {
     }
 
@@ -92,6 +93,17 @@ final readonly class LineBreakdown
         return $this->taxRate;
     }
 
+    public function unitSalePrice(): Decimal
+    {
+        return $this->unitSalePrice ?? $this->unitValue;
+    }
+
+    public function lineTotal(): Decimal
+    {
+        return $this->salePrice;
+    }
+
+    /** Total de la línea. Conservado por compatibilidad. */
     public function salePrice(): Decimal
     {
         return $this->salePrice;

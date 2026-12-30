@@ -52,6 +52,11 @@ final class InvoiceAndNotesTest extends TestCase
         self::assertSame('F001-1', $safe->stringValue($document, '/Invoice/cbc:ID'));
         self::assertSame('23.60', $safe->stringValue($document, '/Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount'));
 
+        self::assertSame('11.80', $calc->lines()[0]->unitSalePrice()->value());
+        self::assertSame('23.60', $calc->lines()[0]->lineTotal()->value());
+        self::assertSame('11.80', $safe->stringValue($document, '//cac:AlternativeConditionPrice/cbc:PriceAmount'));
+        self::assertTrue(strpos($xml->bytes(), '<cbc:ProfileID>') < strpos($xml->bytes(), '<cbc:ID>'));
+
         $receipt = Invoice::create(
             DocumentId::fromParts('20100000001', '03', 'B001', 2),
             new DateTimeImmutable('2026-12-29T11:00:00-05:00'),
@@ -89,9 +94,88 @@ final class InvoiceAndNotesTest extends TestCase
             ),
         );
         $creditXml = (new InvoiceXmlBuilder())->build($credit);
+        $bytes = $creditXml->bytes();
+        self::assertTrue(strpos($bytes, '<cac:PaymentTerms>') < strpos($bytes, '<cac:TaxTotal>'));
         $creditDoc = $safe->load($creditXml->bytes());
         self::assertSame('Credito', $safe->stringValue($creditDoc, '/Invoice/cac:PaymentTerms/cbc:PaymentMeansID'));
         self::assertSame('118.00', $safe->stringValue($creditDoc, '/Invoice/cac:LegalMonetaryTotal/cbc:PayableAmount'));
+    }
+
+    public function testVoidingDeadlineDoesNotApplyRetroactively(): void
+    {
+        $rule = new \Open9\Cpe\Validation\VoidingWindow();
+        $id = DocumentId::fromParts('20100000001', '01', 'F001', 5);
+        $generated = new DateTimeImmutable('2027-01-01T11:30:00-05:00');
+        self::assertTrue($rule->contains($id, $generated, new DateTimeImmutable('2027-01-08T23:59:59-05:00')));
+        self::assertFalse($rule->contains($id, $generated, new DateTimeImmutable('2027-01-09T00:00:00-05:00')));
+        $this->expectException(\Open9\Cpe\Core\Exception\CpeException::class);
+        $rule->lastDay($id, $generated->modify('-1 day'));
+    }
+
+    public function testAdjustmentsAreAtomicAndPenaltyCatalogUsesIssueDate(): void
+    {
+        if (!extension_loaded('pdo_sqlite')) {
+            self::markTestSkipped('Requiere SQLite.');
+        }
+        $issuer = Party::withRuc(Ruc::fromString('20100000001'), 'Proveedor');
+        $customer = Party::withRuc(Ruc::fromString('20100000002'), 'Receptor');
+        $id = DocumentId::fromParts('20100000001', '01', 'F001', 10);
+        $day = new DateTimeImmutable('2026-12-31');
+        $invoice = Invoice::create($id, $day, $issuer, $customer, $this->creditCalculation(), '0101');
+        $ledger = new \Open9\Cpe\Document\Sale\SqliteAdjustmentLedger(new \PDO('sqlite::memory:'));
+        $credit = fn (int $n) => CreditNote::create(
+            DocumentId::fromParts($id->issuerRuc(), '07', 'F001', $n),
+            $day,
+            $issuer,
+            $customer,
+            $id,
+            '07',
+            'Ajuste parcial',
+            $this->calculation(),
+        );
+        self::assertSame('94.40', $ledger->apply($invoice, $credit(1))->value());
+        try {
+            $ledger->apply($invoice, $credit(1));
+            self::fail('Nota duplicada');
+        } catch (\Open9\Cpe\Core\Exception\InvalidValue $error) {
+            self::assertStringContainsString('registrada', $error->getMessage());
+        }
+        foreach ([2, 3, 4, 5] as $n) {
+            $balance = $ledger->apply($invoice, $credit($n));
+        }
+        self::assertSame('0.00', $balance->value());
+        try {
+            $ledger->apply($invoice, $credit(6));
+            self::fail('Exceso de saldo.');
+        } catch (\Open9\Cpe\Core\Exception\InvalidValue $error) {
+            self::assertStringContainsString('insuficiente', $error->getMessage());
+        }
+        $penalty = static fn (DateTimeImmutable $date, \Open9\Cpe\Tax\TaxCalculation $calc) =>
+            \Open9\Cpe\Document\Sale\DebitNote::create(
+                DocumentId::fromParts($id->issuerRuc(), '08', 'F001', 1),
+                $date,
+                $issuer,
+                $customer,
+                $id,
+                '13',
+                'Penalidad',
+                $calc,
+            );
+        $next = $day->modify('+1 day');
+        $unaffected = (new TaxEngine())->calculate([
+            new SaleLineInput(1, 'Demo', Decimal::fromString('1', 0), 'NIU', Decimal::fromString('10.00', 2), '30'),
+        ], new TaxContext($next, 'PEN', new TaxRateSchedule([[
+            'taxCode' => '1000', 'rate' => Decimal::zero(2), 'source' => 'TEST', 'effectiveFrom' => $day,
+        ]]), 2, RoundingMode::HalfUp, '0101'));
+        foreach ([[$day, $unaffected], [$next, $this->calculation()]] as [$date, $calc]) {
+            try {
+                $penalty($date, $calc);
+                self::fail('Penalidad inválida.');
+            } catch (\Open9\Cpe\Core\Exception\InvalidValue $error) {
+                self::assertNotEmpty($error->getMessage());
+            }
+        }
+        self::assertSame('10.00', $ledger->apply($invoice, $penalty($next, $unaffected))->value());
     }
 
     public function testCreditNoteAndSummaries(): void

@@ -14,7 +14,10 @@ use Open9\Cpe\Core\Result\WorkflowState;
 use Open9\Cpe\Core\ValueObject\DocumentId;
 use Open9\Cpe\Core\ValueObject\Ruc;
 use Open9\Cpe\Document\Gre\CarrierGuide;
+use Open9\Cpe\Document\Gre\SenderGuide;
 use Open9\Cpe\Signature\SignatureProfile;
+use Open9\Cpe\Validation\SenderGuideValidator;
+use Open9\Cpe\Xml\Builder\SenderGuideXmlBuilder;
 use Open9\Cpe\Signature\SigningIdentity;
 use Open9\Cpe\Signature\XmlSigner;
 use Open9\Cpe\Transport\OAuth\AccessToken;
@@ -49,6 +52,24 @@ final readonly class CarrierService
         $this->worker = new GreOrchestrator($signer, $builder, $gateway, $journal, $lock, $validator);
     }
 
+    public function prepareSender(SenderGuide $guide): UnsignedXml
+    {
+        $this->check($guide->id());
+        (new SenderGuideValidator())->assertReady($guide);
+        return (new SenderGuideXmlBuilder())->build($guide);
+    }
+
+    public function submitSender(
+        SenderGuide $guide,
+        SigningIdentity $identity,
+        SignatureProfile $profile,
+        AccessToken $token,
+    ): GreAttempt {
+        $this->check($guide->id(), $token);
+        $this->worker->submit($this->prepareSender($guide), $identity, $profile, $token, $guide);
+        return $this->status($guide->id());
+    }
+
     public function prepare(CarrierGuide $guide): UnsignedXml
     {
         $this->check($guide->id());
@@ -63,6 +84,9 @@ final readonly class CarrierService
 
     public function package(SignedXml $xml): DocumentArchive
     {
+        if (!$xml->documentId() instanceof DocumentId) {
+            throw new CpeException('Un resumen no pertenece a GRE.');
+        }
         $this->check($xml->documentId());
         return $this->builder->pack($xml->documentId(), $xml);
     }
@@ -112,8 +136,8 @@ final readonly class CarrierService
 
     private function check(DocumentId $id, ?AccessToken $token = null): void
     {
-        if (!$id->issuerRuc()->equals($this->issuer) || $id->type()->code() !== '31') {
-            throw new CpeException('La operación requiere una GRE 31 de la empresa configurada.');
+        if (!$id->issuerRuc()->equals($this->issuer) || !in_array($id->type()->code(), ['31', '09'], true)) {
+            throw new CpeException('La operación requiere una GRE 09 o 31 de la empresa configurada.');
         }
         if ($token && ($token->cacheKey() !== $this->tokenKey || $token->isExpiredAt($this->clock->now(), 0))) {
             throw new CpeException('Token GRE vencido o de otro contexto.');

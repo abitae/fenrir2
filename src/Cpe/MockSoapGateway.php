@@ -7,13 +7,13 @@ namespace Open9\Cpe\Cpe;
 use Open9\Cpe\Archive\DocumentArchive;
 use Open9\Cpe\Core\Exception\CpeException;
 
-final class MockSoapGateway implements SoapGateway
+final class MockSoapGateway implements OfflineSoapGateway
 {
-    /** @var list<array{cdrZip?: string, ticket?: string, fail?: string}> */
+    /** @var list<array{cdrZip?: string, ticket?: string, statusCode?: string, fail?: string}> */
     private array $script = [];
 
     /**
-     * @param array{cdrZip?: string, ticket?: string, fail?: string} $step
+     * @param array{cdrZip?: string, ticket?: string, statusCode?: string, fail?: string} $step
      */
     public function enqueue(array $step): void
     {
@@ -57,13 +57,13 @@ final class MockSoapGateway implements SoapGateway
         }
 
         return [
-            'statusCode' => $step['ticket'] ?? '0',
+            'statusCode' => $step['statusCode'] ?? $step['ticket'] ?? '0',
             'cdrZip' => $step['cdrZip'] ?? null,
         ];
     }
 
     /**
-     * @return array{cdrZip?: string, ticket?: string, fail?: string}
+     * @return array{cdrZip?: string, ticket?: string, statusCode?: string, fail?: string}
      */
     private function next(): array
     {

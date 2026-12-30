@@ -24,6 +24,7 @@ final class OAuthTokenProvider
         private TokenCache $cache,
         private int $expiryMarginSeconds = 60,
         private string $tokenBaseUrl = 'https://api-seguridad.sunat.gob.pe/v1/clientessol',
+        private string $queryTokenBaseUrl = 'https://api-seguridad.sunat.gob.pe/v1/clientesextranet',
     ) {
     }
 
@@ -47,15 +48,22 @@ final class OAuthTokenProvider
 
     private function request(OAuthCredentials $credentials): AccessToken
     {
-        $url = rtrim($this->tokenBaseUrl, '/') . '/' . rawurlencode($credentials->clientId()) . '/oauth2/token/';
-        $body = http_build_query([
-            'grant_type' => 'password',
-            'scope' => $credentials->scope()->value,
+        $query = $credentials->scope() === ServiceScope::IntegratedQuery;
+        $base = $query ? $this->queryTokenBaseUrl : $this->tokenBaseUrl;
+        $url = rtrim($base, '/') . '/' . rawurlencode($credentials->clientId()) . '/oauth2/token/';
+        $fields = [
+            'grant_type' => $query ? 'client_credentials' : 'password',
+            'scope' => $query
+                ? 'https://api.sunat.gob.pe/v1/contribuyente/contribuyentes'
+                : $credentials->scope()->value,
             'client_id' => $credentials->clientId(),
             'client_secret' => $credentials->clientSecret(),
-            'username' => $credentials->username(),
-            'password' => $credentials->solPassword(),
-        ], '', '&', PHP_QUERY_RFC3986);
+        ];
+        if (!$query) {
+            $fields['username'] = $credentials->username();
+            $fields['password'] = $credentials->solPassword();
+        }
+        $body = http_build_query($fields, '', '&', PHP_QUERY_RFC3986);
 
         $request = $this->requests->createRequest('POST', $url)
             ->withHeader('Content-Type', 'application/x-www-form-urlencoded')

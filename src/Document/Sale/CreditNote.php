@@ -48,6 +48,14 @@ final readonly class CreditNote implements ElectronicDocument
             throw InvalidValue::because('La descripción del motivo no puede estar vacía.');
         }
 
+        if (
+            !$id->issuerRuc()->equals($modifiedDocument->issuerRuc())
+            || !$supplier->ruc()?->equals($id->issuerRuc())
+            || $id->equals($modifiedDocument)
+        ) {
+            throw InvalidValue::because('La nota requiere otro documento del mismo emisor.');
+        }
+
         return new self(
             $id,
             $issueAt,

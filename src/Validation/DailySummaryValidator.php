@@ -47,6 +47,9 @@ final class DailySummaryValidator
             $seen[$key] = true;
 
             $total = Decimal::fromString($line['total'], 2);
+            if ($total->isNegative()) {
+                $issues[] = $this->error('RC-AMOUNT', 'El importe no puede ser negativo.', 'lines.' . $index);
+            }
             if ($total->compare($threshold) > 0 && trim($line['customerDoc']) === '') {
                 $issues[] = $this->error(
                     'RC-700',

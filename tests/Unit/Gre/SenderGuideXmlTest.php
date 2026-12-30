@@ -39,6 +39,58 @@ final class SenderGuideXmlTest extends TestCase
         );
     }
 
+    public function testSenderMatrixAndPublicTransport(): void
+    {
+        $private = GreFixtures::senderGuidePrivate();
+        $shipment = $private->shipment();
+        $public = \Open9\Cpe\Document\Gre\SenderGuide::create(
+            $private->id(),
+            $private->issueAt(),
+            $private->sender(),
+            $private->recipient(),
+            new \Open9\Cpe\Document\Gre\Shipment(
+                $shipment->departure(),
+                $shipment->arrival(),
+                $shipment->grossWeight(),
+                handlingCode: '01',
+                transportModeCode: '01',
+                carrier: GreFixtures::carrierGuide()->carrier(),
+                carrierDeliveryDate: $private->issueAt(),
+            ),
+            [],
+            $private->items(),
+        );
+        $validator = new \Open9\Cpe\Validation\MatrixXPathValidator(new SafeXml());
+        $matrix = \Open9\Cpe\Validation\RuleMatrix::load(dirname(__DIR__, 3) . '/resources/rules/gre09-matrix.json');
+        self::assertCount(80, $matrix->fields());
+        $builder = new SenderGuideXmlBuilder();
+        $bytes = $builder->build($public)->bytes();
+        self::assertTrue((new SenderGuideValidator())->validate($public)->isValid());
+        self::assertTrue($validator->validate($bytes, $matrix, false)->isValid());
+        self::assertStringContainsString('20100000001', $bytes);
+        self::assertStringNotContainsString('DriverPerson', $bytes);
+        $mutations = [
+            ['>2.1<', '><'],
+            ['>2.1<', '>0.0<'],
+            ['>2.0<', '><'],
+            ['>2.0<', '>0.0<'],
+            ['>09<', '><'],
+            ['>09<', '>31<'],
+            [' schemeID="6"', ''],
+            [' schemeID="6"', ' schemeID="1"'],
+            ['>01</cbc:TransportModeCode>', '></cbc:TransportModeCode>'],
+            ['>01</cbc:TransportModeCode>', '>99</cbc:TransportModeCode>'],
+            ['>2026-12-29</cbc:OccurrenceDate>', '></cbc:OccurrenceDate>'],
+        ];
+        foreach ($mutations as [$from, $to]) {
+            $changed = str_replace($from, $to, $bytes);
+            self::assertNotSame($bytes, $changed, $from);
+            self::assertFalse($validator->validate($changed, $matrix, false)->isValid(), $from);
+        }
+        $missing = str_replace('>2026-12-29</cbc:StartDate>', '></cbc:StartDate>', $builder->build($private)->bytes());
+        self::assertFalse($validator->validate($missing, $matrix, false)->isValid());
+    }
+
     public function testCarrierGuideRegressionStillUsesType31(): void
     {
         $xml = (new CarrierGuideXmlBuilder())->build(GreFixtures::carrierGuide());

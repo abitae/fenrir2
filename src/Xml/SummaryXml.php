@@ -24,6 +24,11 @@ final readonly class SummaryXml
         return $this->bytes;
     }
 
+    public function documentId(): SummaryId
+    {
+        return $this->summaryId;
+    }
+
     public function summaryId(): SummaryId
     {
         return $this->summaryId;

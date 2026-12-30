@@ -6,12 +6,13 @@ namespace Open9\Cpe\Xml;
 
 use Open9\Cpe\Core\Exception\InvalidValue;
 use Open9\Cpe\Core\ValueObject\DocumentId;
+use Open9\Cpe\Document\Summary\SummaryId;
 
 final readonly class SignedXml
 {
     public function __construct(
         private string $bytes,
-        private DocumentId $documentId,
+        private DocumentId|SummaryId $documentId,
         private string $rootLocalName,
         private string $profileSource,
     ) {
@@ -25,7 +26,7 @@ final readonly class SignedXml
         return $this->bytes;
     }
 
-    public function documentId(): DocumentId
+    public function documentId(): DocumentId|SummaryId
     {
         return $this->documentId;
     }

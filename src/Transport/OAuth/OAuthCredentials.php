@@ -21,11 +21,20 @@ final readonly class OAuthCredentials
         if (
             $this->clientId === ''
             || $this->clientSecret === ''
-            || $this->solUser === ''
-            || $this->solPassword === ''
+            || trim($this->environment) === ''
+            || ($this->scope !== ServiceScope::IntegratedQuery && ($this->solUser === '' || $this->solPassword === ''))
         ) {
             throw InvalidValue::because('Las credenciales OAuth no pueden estar vacías.');
         }
+    }
+
+    public static function integratedQuery(
+        string $clientId,
+        string $clientSecret,
+        Ruc $consultant,
+        string $environment,
+    ): self {
+        return new self($clientId, $clientSecret, $consultant, '', '', ServiceScope::IntegratedQuery, $environment);
     }
 
     public function clientId(): string

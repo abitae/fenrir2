@@ -20,10 +20,10 @@ final class InvoiceXmlBuilder
         $writer->appendSignaturePlaceholder();
         $writer->cbc($root, 'UBLVersionID', '2.1');
         $writer->cbc($root, 'CustomizationID', '2.0');
+        $writer->cbc($root, 'ProfileID', $invoice->operationTypeCode());
         $writer->cbc($root, 'ID', $invoice->id()->seriesAndNumber());
         $writer->cbc($root, 'IssueDate', $invoice->issueAt()->format('Y-m-d'));
         $writer->cbc($root, 'IssueTime', $invoice->issueAt()->format('H:i:s'));
-        $writer->cbc($root, 'ProfileID', $invoice->operationTypeCode());
         $type = $writer->cbc($root, 'InvoiceTypeCode', $invoice->id()->type()->code());
         $type->setAttribute('listID', $invoice->operationTypeCode());
         $type->setAttribute('listAgencyName', 'PE:SUNAT');
@@ -50,16 +50,6 @@ final class InvoiceXmlBuilder
         $customerLegal = $writer->cac($customerParty, 'PartyLegalEntity');
         $writer->cbc($customerLegal, 'RegistrationName', $invoice->customer()->legalName());
 
-        TaxXmlSupport::appendTaxTotal($writer, $root, $calc, $currency);
-
-        $monetary = $writer->cac($root, 'LegalMonetaryTotal');
-        $lineExt = $writer->cbc($monetary, 'LineExtensionAmount', $calc->lineExtensionAmount()->value());
-        $lineExt->setAttribute('currencyID', $currency);
-        $inclusive = $writer->cbc($monetary, 'TaxInclusiveAmount', $calc->taxInclusiveAmount()->value());
-        $inclusive->setAttribute('currencyID', $currency);
-        $payable = $writer->cbc($monetary, 'PayableAmount', $calc->payableAmount()->value());
-        $payable->setAttribute('currencyID', $currency);
-
         $plan = $invoice->paymentPlan();
         if ($plan !== null) {
             $terms = $writer->cac($root, 'PaymentTerms');
@@ -79,6 +69,16 @@ final class InvoiceXmlBuilder
             }
         }
 
+        TaxXmlSupport::appendTaxTotal($writer, $root, $calc, $currency);
+
+        $monetary = $writer->cac($root, 'LegalMonetaryTotal');
+        $lineExt = $writer->cbc($monetary, 'LineExtensionAmount', $calc->lineExtensionAmount()->value());
+        $lineExt->setAttribute('currencyID', $currency);
+        $inclusive = $writer->cbc($monetary, 'TaxInclusiveAmount', $calc->taxInclusiveAmount()->value());
+        $inclusive->setAttribute('currencyID', $currency);
+        $payable = $writer->cbc($monetary, 'PayableAmount', $calc->payableAmount()->value());
+        $payable->setAttribute('currencyID', $currency);
+
         foreach ($calc->lines() as $line) {
             $invoiceLine = $writer->cac($root, 'InvoiceLine');
             $writer->cbc($invoiceLine, 'ID', (string) $line->lineId());
@@ -88,7 +88,7 @@ final class InvoiceXmlBuilder
             $extension->setAttribute('currencyID', $currency);
             $pricing = $writer->cac($invoiceLine, 'PricingReference');
             $alt = $writer->cac($pricing, 'AlternativeConditionPrice');
-            $priceAmount = $writer->cbc($alt, 'PriceAmount', $line->salePrice()->value());
+            $priceAmount = $writer->cbc($alt, 'PriceAmount', $line->unitSalePrice()->value());
             $priceAmount->setAttribute('currencyID', $currency);
             $writer->cbc($alt, 'PriceTypeCode', $line->payable() ? '01' : '02');
             TaxXmlSupport::appendLineTax($writer, $invoiceLine, $line, $currency);

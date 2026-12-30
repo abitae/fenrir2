@@ -6,22 +6,24 @@ namespace Open9\Cpe\Archive;
 
 use Open9\Cpe\Core\Exception\InvalidValue;
 use Open9\Cpe\Core\ValueObject\DocumentId;
+use Open9\Cpe\Document\Summary\SummaryId;
 
 final readonly class DocumentArchive
 {
     public function __construct(
-        private DocumentId $documentId,
+        private DocumentId|SummaryId $documentId,
         private string $zipFileName,
         private string $xmlFileName,
         private string $zipBytes,
         private string $xmlSha256Hex,
+        private ?string $profileSource = null,
     ) {
         if ($this->zipBytes === '') {
             throw InvalidValue::because('El ZIP no puede estar vacío.');
         }
     }
 
-    public function documentId(): DocumentId
+    public function documentId(): DocumentId|SummaryId
     {
         return $this->documentId;
     }
@@ -39,6 +41,11 @@ final readonly class DocumentArchive
     public function zipBytes(): string
     {
         return $this->zipBytes;
+    }
+
+    public function profileSource(): ?string
+    {
+        return $this->profileSource;
     }
 
     public function xmlSha256Hex(): string

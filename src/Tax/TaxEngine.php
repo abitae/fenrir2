@@ -53,6 +53,9 @@ final class TaxEngine
             $prepared[] = $this->prepareLine($line, $context);
         }
 
+        if ($globalDiscount?->isNegative()) {
+            throw InvalidValue::because('El descuento global no puede ser negativo.');
+        }
         if ($globalDiscount !== null) {
             $prepared = $this->applyGlobalDiscount($prepared, $globalDiscount->rescale($scale, $mode), $context);
         }
@@ -69,7 +72,7 @@ final class TaxEngine
             $lineExtension = $lineExtension->add($breakdown->lineExtension());
             $taxTotal = $taxTotal->add($breakdown->taxAmount());
             if ($breakdown->payable()) {
-                $payable = $payable->add($breakdown->salePrice());
+                $payable = $payable->add($breakdown->lineTotal());
             }
             $map = self::AFFECTION[$breakdown->affectionCode()] ?? null;
             if ($map !== null && $map['taxed'] && !$map['free']) {
@@ -150,15 +153,16 @@ final class TaxEngine
      */
     private function applyGlobalDiscount(array $prepared, Decimal $globalDiscount, TaxContext $context): array
     {
-        if ($globalDiscount->isNegative()) {
-            throw InvalidValue::because('El descuento global no puede ser negativo.');
-        }
-
         $scale = $context->amountScale();
         $mode = $context->roundingMode();
         $base = Decimal::zero($scale);
+        if ($globalDiscount->equals($base)) {
+            return $prepared;
+        }
         foreach ($prepared as $item) {
-            $base = $base->add($item['breakdown']->lineExtension());
+            if ($item['breakdown']->payable()) {
+                $base = $base->add($item['breakdown']->lineExtension());
+            }
         }
         if ($globalDiscount->compare($base) > 0) {
             throw InvalidValue::because('El descuento global no puede superar la base.');
@@ -170,17 +174,18 @@ final class TaxEngine
         );
 
         $allocated = Decimal::zero($scale);
-        $lastIndex = count($prepared) - 1;
+        $cumulative = Decimal::zero($scale);
         $updated = [];
-        foreach ($prepared as $index => $item) {
-            if ($index === $lastIndex) {
-                $share = $globalDiscount->subtract($allocated);
-            } else {
-                $share = $item['breakdown']->lineExtension()
-                    ->multiply($globalDiscount)
-                    ->divide($base, $scale, $mode);
-                $allocated = $allocated->add($share);
+        foreach ($prepared as $item) {
+            if (!$item['breakdown']->payable()) {
+                $updated[] = $item;
+                continue;
             }
+            // La diferencia de acumulados redondeados distribuye el residuo sin crear bases negativas.
+            $cumulative = $cumulative->add($item['breakdown']->lineExtension());
+            $target = $cumulative->multiply($globalDiscount)->divide($base, $scale, $mode);
+            $share = $target->subtract($allocated);
+            $allocated = $target;
             $newBase = $item['breakdown']->lineExtension()->subtract($share);
             $updated[] = $this->breakdownFromBase(
                 $item['line'],
@@ -222,6 +227,8 @@ final class TaxEngine
         }
 
         $salePrice = $map['free'] ? Decimal::zero($scale) : $gross->add($taxAmount);
+        $unitPrice = $map['free'] ? $unitValue : $salePrice->divide($line->quantity(), max($scale, 6), $mode);
+        $rounded = $unitPrice->rescale($scale, $mode);
         $breakdown = new LineBreakdown(
             $line->lineId(),
             $line->affectionCode(),
@@ -238,6 +245,7 @@ final class TaxEngine
             $rate,
             $salePrice,
             !$map['free'],
+            $unitPrice->equals($rounded) ? $rounded : $unitPrice,
         );
 
         return [

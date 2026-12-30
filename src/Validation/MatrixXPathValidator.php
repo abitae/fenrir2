@@ -21,8 +21,9 @@ final class MatrixXPathValidator
         $document = $this->safeXml->load($xml);
         $issues = [];
         $carrier = $matrix->document() === 'gre31';
+        $sender = $matrix->document() === 'gre09';
         $dom = $this->safeXml->xpath($document);
-        if ($carrier && $document->documentElement?->namespaceURI !== NamespaceRegistry::DESPATCH_ADVICE) {
+        if (($sender || $carrier) && $document->documentElement?->namespaceURI !== NamespaceRegistry::DESPATCH_ADVICE) {
             return new ValidationReport([new ValidationIssue(
                 IssueSeverity::Error,
                 'G31-NS',
@@ -84,17 +85,38 @@ final class MatrixXPathValidator
                 }
                 continue;
             }
+            if ($sender && in_array((int) $n, [33, 34], true)) {
+                $mode = $dom->evaluate('string(/*/cac:Shipment/cac:ShipmentStage/cbc:TransportModeCode)');
+                if (($mode === '01' && $n === '34') || ($mode === '02' && $n === '33')) {
+                    $condition = 'M';
+                }
+            }
             if ($condition !== 'M') {
                 continue;
             }
 
             $query = $this->toXPath($xpath);
             $value = $this->safeXml->stringValue($document, $query);
-            if ($value === null) {
+            $valid = $value !== null;
+            if ($sender) {
+                $path = '/doc:' . ltrim($query, '/');
+                $scheme = $dom->evaluate("string($path/@schemeID)");
+                $valid = $valid && $dom->evaluate("count($path)") === 1.0 && match ((int) $n) {
+                    1 => $value === '2.1',
+                    2 => $value === '2.0',
+                    6 => $value === '09',
+                    8 => $scheme === '6',
+                    15 => $scheme !== '',
+                    21 => $value === 'SUNAT_Envio',
+                    32 => in_array($value, ['01', '02'], true),
+                    default => true,
+                };
+            }
+            if (!$valid) {
                 $issues[] = new ValidationIssue(
                     IssueSeverity::Error,
                     'MATRIX-' . $n,
-                    'Falta el campo mandatorio ' . $n . ' (' . $dato . ').',
+                    'Campo ausente o inválido ' . $n . ' (' . $dato . ').',
                     $xpath,
                     $matrix->source(),
                 );

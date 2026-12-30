@@ -45,6 +45,28 @@ final readonly class DebitNote implements ElectronicDocument
             throw InvalidValue::because('El motivo de nota de débito no está en el catálogo 10.');
         }
 
+        if (
+            !$id->issuerRuc()->equals($modifiedDocument->issuerRuc())
+            || !$supplier->ruc()?->equals($id->issuerRuc())
+            || $id->equals($modifiedDocument)
+        ) {
+            throw InvalidValue::because('La nota requiere otro documento del mismo emisor.');
+        }
+        if (trim($reasonDescription) === '') {
+            throw InvalidValue::because('La descripción del motivo no puede estar vacía.');
+        }
+        // RS 048-2026, anexo IX, catálogo 10. Vigencia modificada por RS 143-2026.
+        if ($reasonCode === '13') {
+            if ($issueAt->format('Y-m-d') < '2027-01-01') {
+                throw InvalidValue::because('El motivo 13 no está vigente para esta fecha.');
+            }
+            foreach ($calculation->lines() as $line) {
+                if ($line->taxCode() !== '9998') {
+                    throw InvalidValue::because('Las penalidades requieren líneas inafectas.');
+                }
+            }
+        }
+
         return new self(
             $id,
             $issueAt,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Open9\Cpe\Validation;
 
 use Open9\Cpe\Core\Result\IssueSeverity;
+use Open9\Cpe\Core\Exception\CpeException;
 use Open9\Cpe\Core\Result\ValidationIssue;
 use Open9\Cpe\Core\Result\ValidationReport;
 use Open9\Cpe\Document\Gre\SenderGuide;
@@ -24,6 +25,15 @@ final class SenderGuideValidator
         '01', '03', '04', '09', '12', '48', '49', '50', '52', '71',
         '72', '73', '74', '75', '76', '77', '78', '80', '81', '91', '92',
     ];
+
+    public function assertReady(SenderGuide $guide): void
+    {
+        foreach ($this->validate($guide)->issues() as $issue) {
+            if ($issue->severity === IssueSeverity::Error) {
+                throw new CpeException($issue->origin . ' ' . $issue->path . ' ' . $issue->message);
+            }
+        }
+    }
 
     public function validate(SenderGuide $guide): ValidationReport
     {

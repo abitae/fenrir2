@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Contrato mínimo de laboratorio, sin importaciones ni acceso a red. -->
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/" xmlns:s="http://schemas.xmlsoap.org/wsdl/soap/"
+ xmlns:x="http://www.w3.org/2001/XMLSchema" xmlns:g="http://service.sunat.gob.pe" targetNamespace="http://service.sunat.gob.pe">
+ <types><x:schema targetNamespace="http://service.sunat.gob.pe">
+  <x:complexType name="Status"><x:sequence>
+   <x:element name="content" type="x:base64Binary" minOccurs="0"/>
+   <x:element name="statusCode" type="x:string"/>
+  </x:sequence></x:complexType>
+  <x:element name="sendBill"><x:complexType><x:sequence>
+   <x:element name="fileName" type="x:string"/>
+   <x:element name="contentFile" type="x:base64Binary"/>
+  </x:sequence></x:complexType></x:element>
+  <x:element name="sendBillResponse"><x:complexType><x:sequence>
+   <x:element name="applicationResponse" type="x:base64Binary"/>
+  </x:sequence></x:complexType></x:element>
+  <x:element name="sendSummary"><x:complexType><x:sequence>
+   <x:element name="fileName" type="x:string"/>
+   <x:element name="contentFile" type="x:base64Binary"/>
+  </x:sequence></x:complexType></x:element>
+  <x:element name="sendSummaryResponse"><x:complexType><x:sequence>
+   <x:element name="ticket" type="x:string"/>
+  </x:sequence></x:complexType></x:element>
+  <x:element name="getStatus"><x:complexType><x:sequence>
+   <x:element name="ticket" type="x:string"/>
+  </x:sequence></x:complexType></x:element>
+  <x:element name="getStatusResponse"><x:complexType><x:sequence>
+   <x:element name="status" type="g:Status"/>
+  </x:sequence></x:complexType></x:element>
+ </x:schema></types>
+ <message name="sendBill"><part name="parameters" element="g:sendBill"/></message>
+ <message name="sendBillResponse"><part name="parameters" element="g:sendBillResponse"/></message>
+ <message name="sendSummary"><part name="parameters" element="g:sendSummary"/></message>
+ <message name="sendSummaryResponse"><part name="parameters" element="g:sendSummaryResponse"/></message>
+ <message name="getStatus"><part name="parameters" element="g:getStatus"/></message>
+ <message name="getStatusResponse"><part name="parameters" element="g:getStatusResponse"/></message>
+ <portType name="LabPort">
+  <operation name="sendBill"><input message="g:sendBill"/><output message="g:sendBillResponse"/></operation>
+  <operation name="sendSummary"><input message="g:sendSummary"/><output message="g:sendSummaryResponse"/></operation>
+  <operation name="getStatus"><input message="g:getStatus"/><output message="g:getStatusResponse"/></operation>
+ </portType>
+ <binding name="LabBinding" type="g:LabPort">
+  <s:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+  <operation name="sendBill"><s:operation soapAction="sendBill"/>
+   <input><s:body use="literal"/></input><output><s:body use="literal"/></output>
+  </operation>
+  <operation name="sendSummary"><s:operation soapAction="sendSummary"/>
+   <input><s:body use="literal"/></input><output><s:body use="literal"/></output>
+  </operation>
+  <operation name="getStatus"><s:operation soapAction="getStatus"/>
+   <input><s:body use="literal"/></input><output><s:body use="literal"/></output>
+  </operation>
+ </binding>
+ <service name="Lab"><port name="Offline" binding="g:LabBinding"><s:address location="https://soap.invalid/"/></port></service>
+</definitions>

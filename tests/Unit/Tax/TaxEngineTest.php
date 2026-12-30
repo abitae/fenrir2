@@ -177,6 +177,41 @@ final class TaxEngineTest extends TestCase
         self::assertSame('106.20', $calc->payableAmount()->value());
     }
 
+    public function testZeroAndRemainderCannotCreateNegativeBases(): void
+    {
+        $engine = new TaxEngine();
+        $zero = Decimal::zero(2);
+        $one = Decimal::fromString('1', 0);
+        $free = new SaleLineInput(5, 'Gratis', $one, 'NIU', $one, '21');
+        $empty = new SaleLineInput(1, 'Cero', $one, 'NIU', $zero, '20');
+        $result = $engine->calculate([$empty], $this->context(), $zero);
+        self::assertSame('0.00', $result->payableAmount()->value());
+        $items = [$free];
+        foreach ([4, 1, 3, 2] as $index) {
+            $items[] = new SaleLineInput($index, 'A', $one, 'NIU', Decimal::fromString('0.01', 2), '20');
+        }
+        $result = $engine->calculate($items, $this->context(), Decimal::fromString('0.02', 2));
+        self::assertSame('0.02', $result->payableAmount()->value());
+        foreach ($result->lines() as $line) {
+            self::assertFalse($line->lineExtension()->isNegative());
+        }
+        self::assertSame('1.00', $result->lines()[4]->lineExtension()->value());
+    }
+
+    public function testExpiredRatesAreNotReusedForLaterDocuments(): void
+    {
+        $rates = new TaxRateSchedule([[
+            'taxCode' => '1000',
+            'rate' => Decimal::fromString('18', 0),
+            'source' => 'TEST',
+            'effectiveFrom' => new DateTimeImmutable('2026-01-01'),
+            'effectiveUntil' => new DateTimeImmutable('2026-12-31'),
+        ]]);
+        self::assertSame('18', $rates->rateFor('1000', new DateTimeImmutable('2026-12-31 23:59'))->value());
+        $this->expectException(\Open9\Cpe\Core\Exception\InvalidValue::class);
+        $rates->rateFor('1000', new DateTimeImmutable('2027-01-01'));
+    }
+
     private function context(): TaxContext
     {
         return new TaxContext(

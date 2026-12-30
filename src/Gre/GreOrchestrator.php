@@ -14,6 +14,9 @@ use Open9\Cpe\Core\Result\FiscalOutcome;
 use Open9\Cpe\Core\Result\WorkflowState;
 use Open9\Cpe\Core\ValueObject\DocumentId;
 use Open9\Cpe\Document\Gre\CarrierGuide;
+use Open9\Cpe\Document\Gre\SenderGuide;
+use Open9\Cpe\Validation\SenderGuideValidator;
+use Open9\Cpe\Xml\Builder\SenderGuideXmlBuilder;
 use Open9\Cpe\Signature\SignatureProfile;
 use Open9\Cpe\Signature\SigningIdentity;
 use Open9\Cpe\Signature\XmlSigner;
@@ -42,7 +45,7 @@ final class GreOrchestrator
         SigningIdentity $identity,
         SignatureProfile $profile,
         AccessToken $token,
-        ?CarrierGuide $guide = null,
+        CarrierGuide|SenderGuide|null $guide = null,
     ): GreTicket {
         $id = $xml->documentId();
         if (!$this->lock->acquire($id)) {
@@ -69,8 +72,17 @@ final class GreOrchestrator
             }
 
             $this->gateway->assertSubmissionEnabled();
-            if ($id->type()->code() === '31') {
+            if ($id->type()->code() === '09' && $guide instanceof SenderGuide) {
+                (new SenderGuideValidator())->assertReady($guide);
+                $built = (new SenderGuideXmlBuilder())->build($guide);
+                if ($built->bytes() !== $xml->bytes() || !$id->equals($guide->id())) {
+                    throw new CpeException('El XML difiere de la GRE 09 validada.');
+                }
+                $this->validateMatrix($xml, 'gre09');
+            } elseif ($id->type()->code() === '31' && !$guide instanceof SenderGuide) {
                 $this->validateCarrier($xml, $guide);
+            } else {
+                throw new CpeException('Se requiere una GRE 31 o el modelo de la GRE 09.');
             }
             $signed = $this->signer->sign($xml, $identity, $profile);
             $archive = $this->archiveBuilder->pack($id, $signed);
@@ -97,7 +109,7 @@ final class GreOrchestrator
 
     public function query(DocumentId $id, DocumentArchive $archive, AccessToken $token): GreTicketStatus
     {
-        if (!$id->equals($archive->documentId()) || !$this->lock->acquire($id)) {
+        if ((string) $id !== (string) $archive->documentId() || !$this->lock->acquire($id)) {
             throw new CpeException('Archivo ajeno o documento en uso.');
         }
         try {
@@ -171,12 +183,7 @@ final class GreOrchestrator
         ) {
             throw new CpeException('SUN-10. El emisor o número del XML difiere del documento.');
         }
-        $matrix = RuleMatrix::load(dirname(__DIR__, 2) . '/resources/rules/gre31-matrix.json');
-        $report = (new MatrixXPathValidator($safe))->validate($xml->bytes(), $matrix, false);
-        if (!$report->isValid()) {
-            $issue = $report->issues()[0];
-            throw new CpeException($issue->origin . ' ' . $issue->path . ' ' . $issue->message);
-        }
+        $this->validateMatrix($xml, 'gre31');
         $refs = '/*/cac:AdditionalDocumentReference[normalize-space(cbc:DocumentTypeCode)="09"]';
         if ($guide === null && $safe->xpath($doc)->evaluate("count($refs)") > 1) {
             throw new CpeException('CAR-007. Faltan datos de las GRE 09 para validar la consolidación.');
@@ -185,6 +192,17 @@ final class GreOrchestrator
             $this->validator->assertReady($guide);
             if ((new CarrierGuideXmlBuilder())->build($guide)->bytes() !== $xml->bytes()) {
                 throw new CpeException('El XML difiere de la GRE 31 validada.');
+            }
+        }
+    }
+
+    private function validateMatrix(UnsignedXml $xml, string $name): void
+    {
+        $matrix = RuleMatrix::load(dirname(__DIR__, 2) . '/resources/rules/' . $name . '-matrix.json');
+        $report = (new MatrixXPathValidator(new SafeXml()))->validate($xml->bytes(), $matrix, false);
+        foreach ($report->issues() as $issue) {
+            if ($issue->severity === \Open9\Cpe\Core\Result\IssueSeverity::Error) {
+                throw new CpeException($issue->origin . ' ' . $issue->path . ' ' . $issue->message);
             }
         }
     }

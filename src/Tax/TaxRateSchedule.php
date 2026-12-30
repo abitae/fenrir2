@@ -15,10 +15,22 @@ use Open9\Cpe\Core\ValueObject\Decimal;
 final readonly class TaxRateSchedule
 {
     /**
-     * @param list<array{taxCode: string, rate: Decimal, effectiveFrom: DateTimeImmutable, source: string}> $rates
+     * @param list<array{taxCode: string, rate: Decimal, effectiveFrom: DateTimeImmutable, source: string,
+     *     effectiveUntil?: DateTimeImmutable}> $rates
      */
     public function __construct(private array $rates)
     {
+        $seen = [];
+        foreach ($rates as $rate) {
+            $key = $rate['taxCode'] . '|' . $rate['effectiveFrom']->format('Y-m-d');
+            if (
+                trim($rate['source']) === '' || isset($seen[$key]) || $rate['rate']->isNegative()
+                || (isset($rate['effectiveUntil']) && $rate['effectiveUntil'] < $rate['effectiveFrom'])
+            ) {
+                throw InvalidValue::because('Tasa sin fuente, repetida o con vigencia inválida.');
+            }
+            $seen[$key] = true;
+        }
         if ($this->rates === []) {
             throw InvalidValue::because('El calendario de tasas no puede estar vacío.');
         }
@@ -39,7 +51,11 @@ final readonly class TaxRateSchedule
             }
         }
 
-        if ($selected === null) {
+        if (
+            $selected === null
+            || (isset($selected['effectiveUntil'])
+                && $issueDate->format('Y-m-d') > $selected['effectiveUntil']->format('Y-m-d'))
+        ) {
             throw InvalidValue::because(
                 'No hay tasa vigente para el tributo ' . $taxCode . ' en la fecha de emisión.'
             );

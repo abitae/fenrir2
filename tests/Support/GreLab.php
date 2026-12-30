@@ -34,7 +34,7 @@ final readonly class GreLab
     public OAuthCredentials $context;
     public AccessToken $token;
 
-    public function __construct(private ?string $sharedDirectory = null)
+    public function __construct(private ?string $sharedDirectory = null, bool $sender = false)
     {
         $this->directory = $sharedDirectory
             ?? sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'o9-' . bin2hex(random_bytes(8));
@@ -45,7 +45,7 @@ final readonly class GreLab
         $this->context = new OAuthCredentials(
             'lab',
             'mock',
-            GreFixtures::carrierGuide()->id()->issuerRuc(),
+            ($sender ? GreFixtures::senderGuidePrivate() : GreFixtures::carrierGuide())->id()->issuerRuc(),
             'demo',
             'mock',
             ServiceScope::Gre,
@@ -102,7 +102,8 @@ final readonly class GreLab
         $path = $this->directory . DIRECTORY_SEPARATOR . 'cdr.zip';
         $zip = new ZipArchive();
         $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
-        $zip->addFromString('R-20100000001-31-V001-1.xml', $xml);
+        $stem = $this->context->ruc()->value() === '20100000002' ? '20100000002-09-T001-10' : '20100000001-31-V001-1';
+        $zip->addFromString('R-' . $stem . '.xml', $xml);
         $zip->close();
         $bytes = file_get_contents($path);
         if ($bytes === false) {

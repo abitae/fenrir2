@@ -26,11 +26,7 @@ final class WsSecurityHeader
 
     public function soapHeader(SoapCredentials $credentials): \SoapHeader
     {
-        $token = '<wsse:UsernameToken xmlns:wsse="' . self::NAMESPACE . '">'
-            . '<wsse:Username>' . htmlspecialchars($credentials->username(), ENT_XML1) . '</wsse:Username>'
-            . '<wsse:Password Type="' . self::PASSWORD_TYPE . '">'
-            . htmlspecialchars($credentials->password(), ENT_XML1) . '</wsse:Password>'
-            . '</wsse:UsernameToken>';
+        $token = $this->usernameToken($credentials);
 
         return new \SoapHeader(
             self::NAMESPACE,

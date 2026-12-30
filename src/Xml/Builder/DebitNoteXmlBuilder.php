@@ -29,6 +29,7 @@ final class DebitNoteXmlBuilder
         $writer->cbc($root, 'ID', $note->id()->seriesAndNumber());
         $writer->cbc($root, 'IssueDate', $note->issueAt()->format('Y-m-d'));
         $writer->cbc($root, 'IssueTime', $note->issueAt()->format('H:i:s'));
+        $writer->cbc($root, 'DocumentCurrencyCode', $currency);
         $discrepancy = $writer->cac($root, 'DiscrepancyResponse');
         $writer->cbc($discrepancy, 'ReferenceID', $note->modifiedDocument()->seriesAndNumber());
         $writer->cbc($discrepancy, 'ResponseCode', $note->reasonCode());
@@ -37,7 +38,6 @@ final class DebitNoteXmlBuilder
         $invoiceRef = $writer->cac($billing, 'InvoiceDocumentReference');
         $writer->cbc($invoiceRef, 'ID', $note->modifiedDocument()->seriesAndNumber());
         $writer->cbc($invoiceRef, 'DocumentTypeCode', $note->modifiedDocument()->type()->code());
-        $writer->cbc($root, 'DocumentCurrencyCode', $currency);
 
         $supplier = $writer->cac($root, 'AccountingSupplierParty');
         $supplierParty = $writer->cac($supplier, 'Party');

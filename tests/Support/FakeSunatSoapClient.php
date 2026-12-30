@@ -16,7 +16,7 @@ final class FakeSunatSoapClient
         $this->header = $header;
     }
 
-    /** @param list<string> $arguments */
+    /** @param list<array<string, string>> $arguments */
     public function __soapCall(string $method, array $arguments): object
     {
         unset($arguments);

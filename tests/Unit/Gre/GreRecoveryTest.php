@@ -39,6 +39,22 @@ final class GreRecoveryTest extends TestCase
         }
     }
 
+    public function testSenderUsesItsOwnCompanyAndRecoversCdrForReferencedGuide(): void
+    {
+        $lab = new GreLab($this->lab->directory, true);
+        $guide = GreFixtures::senderGuidePrivate();
+        $lab->queueTicket();
+        $identity = TestCertificates::identity($guide->id()->issuerRuc()->value());
+        $ticket = $lab->worker()->submitSender($guide, $identity, SignatureProfile::testOnlySha256(), $lab->token);
+        self::assertFalse($ticket->allowsTransit());
+        $lab->queueCdr('0', 'T001-10');
+        $done = $lab->worker()->recoverCdr($guide->id(), $lab->token);
+        self::assertTrue($done->allowsTransit());
+        self::assertSame(GreFixtures::carrierGuide()->relatedDocuments()[0]->number(), $guide->id()->seriesAndNumber());
+        $this->expectException(CpeException::class);
+        $this->lab->worker()->status($guide->id());
+    }
+
     public function testResumeAndRetainExactEvidenceWithObservations(): void
     {
         $guide = GreFixtures::carrierGuide();

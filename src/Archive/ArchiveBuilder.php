@@ -6,6 +6,7 @@ namespace Open9\Cpe\Archive;
 
 use Open9\Cpe\Core\Exception\CpeException;
 use Open9\Cpe\Core\ValueObject\DocumentId;
+use Open9\Cpe\Document\Summary\SummaryId;
 use Open9\Cpe\Xml\SignedXml;
 use ZipArchive;
 
@@ -15,9 +16,9 @@ final class ArchiveBuilder
     {
     }
 
-    public function pack(DocumentId $documentId, SignedXml $xml): DocumentArchive
+    public function pack(DocumentId|SummaryId $documentId, SignedXml $xml): DocumentArchive
     {
-        if (!$documentId->equals($xml->documentId())) {
+        if ((string) $documentId !== (string) $xml->documentId()) {
             throw new CpeException('La identidad del XML firmado no coincide con el DocumentId.');
         }
 
@@ -49,6 +50,7 @@ final class ArchiveBuilder
                 $xmlName,
                 $bytes,
                 $xml->sha256Hex(),
+                $xml->profileSource(),
             );
         } finally {
             @unlink($tmp);

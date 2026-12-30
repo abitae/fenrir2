@@ -18,6 +18,9 @@ final class AdjustmentLedger
 
     public function registerOriginal(DocumentId $original, Decimal $payableAmount): void
     {
+        if (isset($this->remaining[(string) $original]) || $payableAmount->isNegative()) {
+            throw InvalidValue::because('Saldo inicial inválido o documento ya registrado.');
+        }
         $this->remaining[(string) $original] = $payableAmount;
     }
 

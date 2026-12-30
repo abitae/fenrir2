@@ -11,6 +11,7 @@ use Open9\Cpe\Xml\NamespaceRegistry;
 use Open9\Cpe\Xml\Parser\SafeXml;
 use Open9\Cpe\Xml\SignedXml;
 use Open9\Cpe\Xml\UnsignedXml;
+use Open9\Cpe\Xml\SummaryXml;
 use RobRichards\XMLSecLibs\XMLSecurityDSig;
 use RobRichards\XMLSecLibs\XMLSecurityKey;
 
@@ -22,8 +23,11 @@ final class XmlSigner
     ) {
     }
 
-    public function sign(UnsignedXml $xml, SigningIdentity $identity, SignatureProfile $profile): SignedXml
-    {
+    public function sign(
+        UnsignedXml|SummaryXml $xml,
+        SigningIdentity $identity,
+        SignatureProfile $profile,
+    ): SignedXml {
         if (!$identity->isValidAt($this->clock->now())) {
             throw new CpeException('El certificado de firma está fuera de vigencia.');
         }
@@ -34,6 +38,19 @@ final class XmlSigner
 
         $document = $this->safeXml->load($xml->bytes());
         $xpath = $this->safeXml->xpath($document);
+        if ($xml instanceof SummaryXml) {
+            $id = $xml->summaryId();
+            $root = $id->kind() === 'RC' ? 'SummaryDocuments' : 'VoidedDocuments';
+            $issuer = '/*/cac:AccountingSupplierParty/cbc:CustomerAssignedAccountID';
+            if (
+                $document->documentElement?->localName !== $root
+                || $xpath->evaluate('count(/*/cbc:ID)') !== 1.0
+                || $this->safeXml->stringValue($document, '/*/cbc:ID') !== $id->identifier()
+                || $this->safeXml->stringValue($document, $issuer) !== $id->issuerRuc()->value()
+            ) {
+                throw new CpeException('Identidad de resumen incompatible con su XML.');
+            }
+        }
         $nodes = $xpath->query('//ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent');
         $content = $nodes === false ? null : $nodes->item(0);
         if (!$content instanceof DOMElement) {

@@ -86,7 +86,10 @@ final class SqliteGreJournal implements GreJournal
     public function reserve(SignedXml $signed, DocumentArchive $archive): void
     {
         $id = $archive->documentId();
-        if (!$id->equals($signed->documentId()) || $signed->sha256Hex() !== $archive->xmlSha256Hex()) {
+        if (
+            !$id instanceof DocumentId || (string) $id !== (string) $signed->documentId()
+            || $signed->sha256Hex() !== $archive->xmlSha256Hex()
+        ) {
             throw new CpeException('El XML y el paquete no coinciden.');
         }
         $this->write(
@@ -111,7 +114,7 @@ final class SqliteGreJournal implements GreJournal
         if (
             ($ticket !== null) !== ($state === WorkflowState::TicketReceived)
             || ($status !== null && $state !== $status->workflowState())
-            || ($status?->cdr() !== null && !$status->cdr()->documentId()->equals($id))
+            || ($status?->cdr() !== null && (string) $status->cdr()->documentId() !== (string) $id)
             || ($outcome !== FiscalOutcome::Unknown && $cdr === null)
         ) {
             throw new CpeException('Transición GRE incompatible con la evidencia.');

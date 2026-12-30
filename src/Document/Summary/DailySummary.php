@@ -11,7 +11,8 @@ use Open9\Cpe\Document\Common\Party;
 final readonly class DailySummary
 {
     /**
-     * @param list<array{id: string, type: string, customerDoc: string, total: string, conditionCode?: string}> $lines
+     * @param list<array{id: string, type: string, customerDoc: string,
+     *     total: string, conditionCode?: string, currency?: string}> $lines
      */
     public function __construct(
         private SummaryId $id,
@@ -46,7 +47,8 @@ final readonly class DailySummary
     }
 
     /**
-     * @return list<array{id: string, type: string, customerDoc: string, total: string, conditionCode?: string}>
+     * @return list<array{id: string, type: string, customerDoc: string,
+     *     total: string, conditionCode?: string, currency?: string}>
      */
     public function lines(): array
     {

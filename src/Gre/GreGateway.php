@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Open9\Cpe\Gre;
 
 use Open9\Cpe\Archive\DocumentArchive;
+use Open9\Cpe\Core\ValueObject\DocumentId;
 use Open9\Cpe\Archive\HashEncoding;
 use Open9\Cpe\Core\Exception\CpeException;
 use Open9\Cpe\Core\Exception\SubmissionException;
@@ -39,6 +40,9 @@ final class GreGateway
     {
         $this->assertSubmissionEnabled();
         $id = $archive->documentId();
+        if (!$id instanceof DocumentId || !in_array($id->type()->code(), ['09', '31'], true)) {
+            throw new CpeException('El transporte GRE solo recibe documentos 09 y 31.');
+        }
         $url = rtrim($this->baseUrl, '/') . '/' . $id->issuerRuc()->value()
             . '-' . $id->type()->code()
             . '-' . $id->series()->value()

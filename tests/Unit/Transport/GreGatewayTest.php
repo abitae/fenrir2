@@ -39,6 +39,7 @@ final class GreGatewayTest extends TestCase
     {
         [$gateway, $http, $archive, $token] = $this->preparedGateway();
         $id = $archive->documentId();
+        self::assertInstanceOf(\Open9\Cpe\Core\ValueObject\DocumentId::class, $id);
         $store = new InMemorySubmissionStore();
         $worker = new GreOrchestrator(
             new XmlSigner(new SafeXml(), new SystemClock()),

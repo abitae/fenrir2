@@ -50,7 +50,11 @@ final class IntegratedQueryClient
             ->withHeader('Content-Type', 'application/json')
             ->withBody($this->streams->createStream($payload));
 
-        $response = $this->http->sendRequest($request);
+        try {
+            $response = $this->http->sendRequest($request);
+        } catch (\Psr\Http\Client\ClientExceptionInterface) {
+            throw new CpeException('Fallo de transporte en la consulta integrada.');
+        }
         $body = (string) $response->getBody();
         $decoded = json_decode($body, true);
         if (!is_array($decoded)) {
@@ -58,6 +62,18 @@ final class IntegratedQueryClient
         }
 
         $data = is_array($decoded['data'] ?? null) ? $decoded['data'] : [];
+        $success = $response->getStatusCode() === 200 && ($decoded['success'] ?? false) === true;
+        if (!$success) {
+            $data = [];
+        }
+        if ($success && !is_string($data['estadoCp'] ?? null) && !is_int($data['estadoCp'] ?? null)) {
+            throw new CpeException('La consulta no contiene estado de comprobante.');
+        }
+        foreach (['estadoRuc', 'condDomiRuc'] as $field) {
+            if (isset($data[$field]) && !is_scalar($data[$field])) {
+                throw new CpeException('Campo de estado de consulta inválido.');
+            }
+        }
         $observations = [];
         if (isset($data['observaciones']) && is_array($data['observaciones'])) {
             foreach ($data['observaciones'] as $observation) {
@@ -68,12 +84,12 @@ final class IntegratedQueryClient
         }
 
         return new IntegratedQueryResult(
-            $response->getStatusCode() === 200 && (($decoded['success'] ?? false) === true),
+            $success,
             isset($data['estadoCp']) ? (string) $data['estadoCp'] : null,
             isset($data['estadoRuc']) ? (string) $data['estadoRuc'] : null,
             isset($data['condDomiRuc']) ? (string) $data['condDomiRuc'] : null,
             $observations,
-            isset($decoded['errorCode']) ? (string) $decoded['errorCode'] : null,
+            is_scalar($decoded['errorCode'] ?? null) ? (string) $decoded['errorCode'] : null,
             $body,
         );
     }

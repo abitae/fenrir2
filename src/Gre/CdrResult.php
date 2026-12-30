@@ -6,6 +6,7 @@ namespace Open9\Cpe\Gre;
 
 use Open9\Cpe\Core\Result\FiscalOutcome;
 use Open9\Cpe\Core\ValueObject\DocumentId;
+use Open9\Cpe\Document\Summary\SummaryId;
 
 final readonly class CdrResult
 {
@@ -13,7 +14,7 @@ final readonly class CdrResult
      * @param list<string> $notes
      */
     public function __construct(
-        private DocumentId $documentId,
+        private DocumentId|SummaryId $documentId,
         private string $responseCode,
         private string $description,
         private FiscalOutcome $outcome,
@@ -22,7 +23,7 @@ final readonly class CdrResult
     ) {
     }
 
-    public function documentId(): DocumentId
+    public function documentId(): DocumentId|SummaryId
     {
         return $this->documentId;
     }

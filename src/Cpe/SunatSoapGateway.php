@@ -25,13 +25,17 @@ final class SunatSoapGateway implements SoapGateway
 
     public function sendBill(DocumentArchive $archive, SoapCredentials $credentials): array
     {
-        $response = $this->call('sendBill', [$archive->zipFileName(), $archive->zipBytes()], $credentials);
+        $this->checkArchive($archive, $credentials, false);
+        $response = $this->call('sendBill', [
+            'fileName' => $archive->zipFileName(),
+            'contentFile' => $archive->zipBytes(),
+        ], $credentials);
         $encoded = $this->responseValue($response, ['sendBillReturn', 'applicationResponse', 'return']);
         if ($encoded === null || $encoded === '') {
             throw new CpeException('SUNAT SOAP no devolvió applicationResponse para sendBill.');
         }
 
-        $zip = base64_decode($encoded, true);
+        $zip = $this->decodeBinary($encoded);
         if ($zip === false) {
             throw new CpeException('applicationResponse de sendBill no es Base64 estricto.');
         }
@@ -41,7 +45,11 @@ final class SunatSoapGateway implements SoapGateway
 
     public function sendSummary(DocumentArchive $archive, SoapCredentials $credentials): string
     {
-        $response = $this->call('sendSummary', [$archive->zipFileName(), $archive->zipBytes()], $credentials);
+        $this->checkArchive($archive, $credentials, true);
+        $response = $this->call('sendSummary', [
+            'fileName' => $archive->zipFileName(),
+            'contentFile' => $archive->zipBytes(),
+        ], $credentials);
         $ticket = $this->responseValue($response, ['sendSummaryReturn', 'ticket', 'return']);
         if ($ticket === null || trim($ticket) === '') {
             throw new CpeException('SUNAT SOAP no devolvió ticket para sendSummary.');
@@ -52,8 +60,8 @@ final class SunatSoapGateway implements SoapGateway
 
     public function getStatus(string $ticket, SoapCredentials $credentials): array
     {
-        $response = $this->call('getStatus', [$ticket], $credentials);
-        $value = $this->responseNode($response, ['getStatusReturn', 'return']);
+        $response = $this->call('getStatus', ['ticket' => $ticket], $credentials);
+        $value = $this->responseNode($response, ['getStatusReturn', 'return', 'status']);
         $statusCode = $this->nodeValue($value, ['statusCode', 'status']);
         if ($statusCode === null || trim($statusCode) === '') {
             throw new CpeException('SUNAT SOAP no devolvió statusCode para getStatus.');
@@ -64,7 +72,7 @@ final class SunatSoapGateway implements SoapGateway
             return ['statusCode' => trim($statusCode), 'cdrZip' => null];
         }
 
-        $zip = base64_decode($content, true);
+        $zip = $this->decodeBinary($content);
         if ($zip === false) {
             throw new CpeException('content de getStatus no es Base64 estricto.');
         }
@@ -72,23 +80,57 @@ final class SunatSoapGateway implements SoapGateway
         return ['statusCode' => trim($statusCode), 'cdrZip' => $zip];
     }
 
-    /** @param list<string> $arguments */
+    private function checkArchive(DocumentArchive $archive, SoapCredentials $credentials, bool $summary): void
+    {
+        $id = $archive->documentId();
+        if (!$id->issuerRuc()->equals($credentials->ruc())) {
+            throw new CpeException('Credenciales SOAP ajenas al documento.');
+        }
+        if ($id instanceof \Open9\Cpe\Document\Summary\SummaryId) {
+            if (!$summary || ($id->kind() === 'RR') !== $this->otherCpe) {
+                throw new CpeException('Servicio incompatible con el resumen.');
+            }
+        } elseif ($this->otherCpe || !in_array($id->type()->code(), ['01', '03', '07', '08'], true)) {
+            throw new CpeException('Perfil SOAP no habilitado.');
+        }
+        if ($archive->profileSource() === 'TEST_ONLY') {
+            throw new CpeException('BLOCKED OPEN-03. Firma de laboratorio en transporte real.');
+        }
+    }
+
+    /** ext-soap deserializa xs:base64Binary. Los adaptadores antiguos devuelven Base64. */
+    private function decodeBinary(string $value): string|false
+    {
+        if (str_starts_with($value, "PK\x03\x04")) {
+            return $value;
+        }
+        return base64_decode($value, true);
+    }
+
+    /** @param array<string, string> $arguments */
     private function call(string $method, array $arguments, SoapCredentials $credentials): mixed
     {
         if (!extension_loaded('soap')) {
             throw new CpeException('SunatSoapGateway requiere la extensión SOAP.');
         }
 
-        $client = $this->client();
+        try {
+            $client = $this->client();
+        } catch (\Throwable) {
+            throw new CpeException('No se pudo inicializar el cliente SOAP.');
+        }
         if (!method_exists($client, '__setSoapHeaders') || !method_exists($client, '__soapCall')) {
             throw new CpeException('La fábrica SOAP no devolvió un cliente compatible.');
         }
 
         $client->__setSoapHeaders($this->security->soapHeader($credentials));
         try {
-            return $client->__soapCall($method, $arguments);
-        } catch (\Throwable $exception) {
-            throw new CpeException('Error SOAP en ' . $method . ': ' . $exception->getMessage(), 0, $exception);
+            return $client->__soapCall($method, [$arguments]);
+        } catch (\Throwable) {
+            throw new \Open9\Cpe\Core\Exception\SubmissionException(
+                'Error SOAP en ' . $method . '. Verificar el estado antes de continuar.',
+                $method !== 'getStatus',
+            );
         }
     }
 

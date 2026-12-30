@@ -53,7 +53,8 @@ final class DailySummaryXmlBuilder
                 'sac:TotalAmount',
                 $line['total']
             );
-            $total->setAttribute('currencyID', 'PEN');
+            $currency = \Open9\Cpe\Core\ValueObject\Currency::fromCode($line['currency'] ?? 'PEN');
+            $total->setAttribute('currencyID', $currency->code());
             $lineNumber++;
         }
 

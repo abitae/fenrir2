@@ -8,6 +8,7 @@ use Open9\Cpe\Archive\ZipInspector;
 use Open9\Cpe\Core\Exception\CpeException;
 use Open9\Cpe\Core\Result\FiscalOutcome;
 use Open9\Cpe\Core\ValueObject\DocumentId;
+use Open9\Cpe\Document\Summary\SummaryId;
 use Open9\Cpe\Xml\Parser\SafeXml;
 use Open9\Cpe\Xml\NamespaceRegistry;
 use ZipArchive;
@@ -20,7 +21,7 @@ final class CdrParser
     ) {
     }
 
-    public function parseZip(string $zipBytes, DocumentId $expected): CdrResult
+    public function parseZip(string $zipBytes, DocumentId|SummaryId $expected): CdrResult
     {
         $xmlName = 'R-' . $expected->filenameStem() . '.xml';
         $this->zipInspector->inspect($zipBytes, $xmlName);
@@ -48,7 +49,7 @@ final class CdrParser
         }
     }
 
-    public function parseXml(string $xml, DocumentId $expected): CdrResult
+    public function parseXml(string $xml, DocumentId|SummaryId $expected): CdrResult
     {
         $document = $this->safeXml->load($xml);
         $xpath = $this->safeXml->xpath($document);
@@ -75,9 +76,10 @@ final class CdrParser
         $description = $this->safeXml->stringValue($document, $response . '/cbc:Description') ?? '';
         $reference = $this->safeXml->stringValue($document, $ref . '/cbc:ID');
         $issuer = $expected->issuerRuc()->value();
+        $type = $expected instanceof SummaryId ? $expected->kind() : $expected->type()->code();
         foreach (
             [
-            $ref . '/cbc:DocumentTypeCode' => $expected->type()->code(),
+            $ref . '/cbc:DocumentTypeCode' => $type,
             $ref . '/cac:IssuerParty/cac:PartyIdentification/cbc:ID' => $issuer,
             '/doc:ApplicationResponse/cac:ReceiverParty/cac:PartyIdentification/cbc:ID' => $issuer,
             $response . '/cbc:ReferenceID' => $reference,
@@ -93,7 +95,8 @@ final class CdrParser
                 throw new CpeException('La CDR presenta datos incompatibles con el documento.');
             }
         }
-        if ($reference !== $expected->seriesAndNumber() && $reference !== (string) $expected) {
+        $number = $expected instanceof SummaryId ? $expected->identifier() : $expected->seriesAndNumber();
+        if ($reference !== $number && $reference !== (string) $expected) {
             throw new CpeException('La CDR no corresponde a la identidad del documento enviado.');
         }
 
